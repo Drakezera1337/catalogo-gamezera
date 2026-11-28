@@ -46,7 +46,8 @@
    "nome": "Uncharted 4: A Thief's End",
    "preco": 80,
    "qtd": 1,
-   "status": "disponivel"
+   "status": "disponivel",
+   "kit": true
   },
   {
    "id": "ghost",
@@ -125,7 +126,8 @@
    "nome": "Battlefield 1",
    "preco": 80,
    "qtd": 1,
-   "status": "disponivel"
+   "status": "disponivel",
+   "kit": true
   },
   {
    "id": "jedi",
@@ -185,14 +187,16 @@
    "preco": 80,
    "qtd": 1,
    "status": "disponivel",
-   "v": 1795565348321
+   "v": 1795565348321,
+   "kit": true
   },
   {
    "id": "uncharted-ndc",
    "nome": "Uncharted: The Nathan Drake Collection",
    "preco": 80,
    "qtd": 1,
-   "status": "disponivel"
+   "status": "disponivel",
+   "kit": true
   },
   {
    "id": "days-gone",
@@ -206,7 +210,8 @@
    "nome": "Dying Light",
    "preco": 80,
    "qtd": 1,
-   "status": "disponivel"
+   "status": "disponivel",
+   "kit": true
   },
   {
    "id": "mafia3",
@@ -243,7 +248,8 @@
    "nome": "Nioh",
    "preco": 80,
    "qtd": 1,
-   "status": "disponivel"
+   "status": "disponivel",
+   "kit": true
   },
   {
    "id": "a-way-out",
@@ -272,14 +278,16 @@
    "nome": "PES 2018 (Pro Evolution Soccer)",
    "preco": 80,
    "qtd": 1,
-   "status": "disponivel"
+   "status": "disponivel",
+   "kit": true
   },
   {
    "id": "wwe2k19",
    "nome": "WWE 2K19",
    "preco": 100,
    "qtd": 1,
-   "status": "disponivel"
+   "status": "disponivel",
+   "kit": true
   },
   {
    "id": "f1-2018",
@@ -356,7 +364,8 @@
    "nome": "LEGO Movie Videogame",
    "preco": 80,
    "qtd": 1,
-   "status": "disponivel"
+   "status": "disponivel",
+   "kit": true
   },
   {
    "id": "infinity3",
@@ -387,14 +396,16 @@
    "nome": "Just Dance 2017",
    "preco": 6,
    "qtd": 1,
-   "status": "disponivel"
+   "status": "disponivel",
+   "kit": true
   },
   {
    "id": "jd2019",
    "nome": "Just Dance 2019",
    "preco": 60,
    "qtd": 1,
-   "status": "disponivel"
+   "status": "disponivel",
+   "kit": true
   },
   {
    "id": "jd2022",
