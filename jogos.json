@@ -23,7 +23,7 @@
    "id": "gow-ragnarok",
    "nome": "God of War Ragnarök",
    "preco": 100,
-   "qtd": 1,
+   "qtd": 0,
    "status": "vendido"
   },
   {
@@ -52,7 +52,7 @@
    "id": "ghost",
    "nome": "Ghost of Tsushima",
    "preco": 100,
-   "qtd": 2,
+   "qtd": 1,
    "status": "disponivel"
   },
   {
