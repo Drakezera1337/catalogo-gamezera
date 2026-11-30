@@ -70,18 +70,15 @@ async function executar(t) {
   await enviar("/api/resultado", { venda: t.venda, i: t.i, ok: !!(r && r.ok), erro: (r && r.erro) || "" });
 }
 
-// Abre a página numa janela própria (sem roubar o foco), roda a função lá dentro e fecha a janela.
+// Abre a página numa janela própria MINIMIZADA (não aparece na frente do que você está fazendo),
+// roda a função lá dentro e fecha a janela.
 async function naPagina(url, func, args) {
-  const naFrente = false;
-  let antes = null;
-  try { antes = await chrome.windows.getLastFocused(); } catch (e) {}
-  const win = await chrome.windows.create({ url, focused: naFrente, width: 1100, height: 900, left: 40, top: 40 });
+  const win = await chrome.windows.create({ url, state: "minimized", focused: false });
   const tabId = win.tabs[0].id;
   try {
     return await rodarNaAba(tabId, func, args);
   } finally {
     await chrome.windows.remove(win.id).catch(() => {});
-    if (naFrente && antes && antes.focused) chrome.windows.update(antes.id, { focused: true }).catch(() => {});
   }
 }
 
