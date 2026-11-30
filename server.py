@@ -90,6 +90,10 @@ def ler_estado():
 
 # --------------------------------------------------------------------------- GitHub / Gist
 def _api(metodo, url, token, corpo=None, etag=None):
+    # limite da API (5.000/h, dividido com os outros apps da conta): espera a liberação em vez de insistir
+    if time.time() < _mem.get("limite_ate", 0):
+        raise RuntimeError("limite da API do GitHub atingido; volto às "
+                           + time.strftime("%H:%M", time.localtime(_mem["limite_ate"])))
     dados = json.dumps(corpo).encode("utf-8") if corpo is not None else None
     req = urllib.request.Request(url, data=dados, method=metodo, headers={
         "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
@@ -101,6 +105,15 @@ def _api(metodo, url, token, corpo=None, etag=None):
     except urllib.error.HTTPError as e:
         if e.code == 304:
             return 304, None, etag, e.headers
+        if e.code in (403, 429) and (e.headers.get("X-RateLimit-Remaining") == "0" or e.headers.get("Retry-After")):
+            try:
+                ate = float(e.headers.get("X-RateLimit-Reset") or 0) or time.time() + float(e.headers.get("Retry-After") or 60)
+            except ValueError:
+                ate = time.time() + 15 * 60
+            _mem["limite_ate"] = min(ate + 5, time.time() + 3600)
+            print(f"[gist] limite da API do GitHub atingido (a conta inteira); espero até "
+                  f"{time.strftime('%H:%M', time.localtime(_mem['limite_ate']))}")
+            raise RuntimeError("limite da API do GitHub atingido") from None
         try:
             msg = json.loads(e.read().decode("utf-8")).get("message")
         except Exception:  # noqa: BLE001
@@ -524,7 +537,11 @@ def laco():
             acordar_perfil()
         except Exception as exc:  # noqa: BLE001
             print(f"[chrome] {exc}")
-        _acordar.wait(LER_S)
+        # sem nada em andamento, lê o Gist a cada 1 min (economiza a cota da API, dividida com os outros apps);
+        # o painel aberto no PC acorda o laço na hora quando grava uma venda
+        est = ler_estado()
+        andando = any((s.get("mkt") or {}).get("estado") in ("procurando", "escolher", "removendo") for s in est["vendas"].values())
+        _acordar.wait(max(LER_S if andando else 60, _mem.get("limite_ate", 0) - time.time()))
         _acordar.clear()
 
 

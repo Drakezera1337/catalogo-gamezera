@@ -817,7 +817,14 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
   }
   $("#vendasBtn").onclick=()=>{ renderVendas(); abrir("#mVendas"); atualizarVendas(true); };
   $("#vsAtualizar").onclick=()=>atualizarVendas(true);
-  setInterval(()=>{ if(token && document.visibilityState==="visible" && temGist()) atualizarVendas(false); },30000);
+  // economiza a cota da API do GitHub (dividida com os outros apps da conta): a cada 30 s só com a tela
+  // de vendas aberta ou alguma venda em andamento; fora isso, a cada 5 min
+  let voltasVendas=0;
+  setInterval(()=>{
+    if(!token || document.visibilityState!=="visible" || !temGist()) return;
+    const andando=vendasCache.vendas.some(v=>v.ultima&&!v.naoRemover&&["procurando","escolher","removendo",undefined].includes(((statusCache.vendas[v.id]||{}).mkt||{}).estado)&&Date.now()-v.ts<3*86400000);
+    if($("#mVendas").classList.contains("on") || andando || ++voltasVendas>=10){ voltasVendas=0; atualizarVendas(false); }
+  },30000);
   $("#vsLista").addEventListener("click",async e=>{
     const el=e.target.closest(".venda"); if(!el) return;
     const id=el.dataset.v, b=e.target.closest("button"); if(!b) return;
