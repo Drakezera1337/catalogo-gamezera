@@ -23,6 +23,7 @@ import json
 import os
 import re
 import sqlite3
+import subprocess
 import sys
 import threading
 import time
@@ -48,11 +49,16 @@ LISTA_VALE_S = 10 * 60      # lista de anúncios mais velha que isso é pedida d
 LISTAR_TIMEOUT_S = 4 * 60   # extensão pegou a tarefa "listar" e não respondeu: pode pedir de novo
 EXEC_TIMEOUT_S = 3 * 60
 DIAS_VENDAS = 45            # vendas mais antigas que isso não são mais olhadas
+CHROME_EXE = next((c for c in (os.path.expandvars(r"%ProgramFiles%\Google\Chrome\Application\chrome.exe"),
+                               os.path.expandvars(r"%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe"),
+                               os.path.expandvars(r"%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe"))
+                   if os.path.exists(c)), "")
+PASTA_EXTENSAO = os.path.join(BASE_DIR, "extensao")
 
 _lock = threading.RLock()
 _acordar = threading.Event()
 _mem = {"etag": None, "vendas": [], "status_txt": None, "status_em": 0, "ping": 0,
-        "listar_pedido": 0, "exec": None, "erro_gist": ""}
+        "listar_pedido": 0, "exec": None, "erro_gist": "", "acordar": {"n": 0, "ultimo": 0}}
 
 
 # --------------------------------------------------------------------------- arquivos locais
@@ -328,6 +334,65 @@ def candidatos(nome_jogo, lista):
     return res[:6]
 
 
+# --------------------------------------------------------------------------- abrir o perfil do Chrome
+def perfil_da_extensao():
+    """Pasta do perfil do Chrome onde a extensão (pasta extensao/) está instalada (ex.: "Profile 4")."""
+    ud = os.path.expandvars(r"%LOCALAPPDATA%\Google\Chrome\User Data")
+    alvo = os.path.normcase(os.path.abspath(PASTA_EXTENSAO))
+    try:
+        perfis = [n for n in os.listdir(ud) if n == "Default" or n.startswith("Profile ")]
+    except OSError:
+        return ""
+    for n in perfis:
+        for arq in ("Secure Preferences", "Preferences"):
+            d = _ler(os.path.join(ud, n, arq), {})
+            for ext in ((d.get("extensions") or {}).get("settings") or {}).values():
+                caminho = str(ext.get("path") or "")
+                if caminho and os.path.normcase(os.path.abspath(caminho)) == alvo:
+                    return n
+    return ""
+
+
+def tem_trabalho():
+    est = ler_estado()
+    if est.get("precisaListar"):
+        return True
+    return any((s.get("mkt") or {}).get("estado") == "removendo" for s in est["vendas"].values())
+
+
+def acordar_perfil():
+    """Há trabalho para a extensão e ela não dá sinal há 2,5 min (Chrome fechado ou sem esse perfil aberto):
+    abre o perfil dela. 1ª vez sem janela (--no-startup-window); se ela continuar quieta, abre uma janela
+    com /acordar (a extensão fecha essa janela assim que acorda). No máximo 4 tentativas seguidas."""
+    a = _mem["acordar"]
+    if time.time() - _mem.get("inicio", 0) < 150:   # recém-ligado: dá tempo de a extensão dar sinal
+        return
+    if time.time() - _mem["ping"] < 150:
+        a["n"] = 0
+        return
+    if not tem_trabalho() or not CHROME_EXE or a["n"] >= 4:
+        return
+    if a["n"] and time.time() - a["ultimo"] < (3 * 60 if a["n"] == 1 else 15 * 60):
+        return
+    perfil = perfil_da_extensao()
+    if not perfil:
+        print(f"[chrome] {time.strftime('%H:%M')} há trabalho, mas não achei o perfil com a extensão instalada")
+        a["n"] = 4
+        return
+    com_janela = a["n"] >= 1
+    a["n"] += 1
+    a["ultimo"] = time.time()
+    args = [CHROME_EXE, f"--profile-directory={perfil}"] + (
+        ["--new-window", f"http://localhost:{PORT}/acordar"] if com_janela else ["--no-startup-window"])
+    try:
+        subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True,
+                         creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
+        print(f"[chrome] {time.strftime('%H:%M')} abri o perfil '{perfil}' "
+              + ("numa janela (sem janela não acordou)" if com_janela else "em segundo plano"))
+    except OSError as exc:
+        print(f"[chrome] não consegui abrir o perfil: {exc}")
+
+
 # --------------------------------------------------------------------------- laço principal
 def processar():
     vendas, _ = ler_gist()
@@ -436,6 +501,10 @@ def laco():
         except Exception as exc:  # noqa: BLE001
             _mem["erro_gist"] = str(exc)
             print(f"[laço] {time.strftime('%H:%M:%S')} {exc}")
+        try:
+            acordar_perfil()
+        except Exception as exc:  # noqa: BLE001
+            print(f"[chrome] {exc}")
         _acordar.wait(LER_S)
         _acordar.clear()
 
@@ -578,6 +647,17 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(data)
             return
+        if path == "/acordar":  # janela aberta pelo servidor para o perfil da extensão carregar
+            data = ("<!doctype html><meta charset=utf-8><title>Catalogozera</title><body style='font:16px sans-serif;"
+                    "padding:40px;background:#0b0d1f;color:#eef0ff'><h2>Catalogozera: conferindo seus anúncios</h2>"
+                    "<p>Esta janela foi aberta para a extensão fazer o trabalho das vendas do painel. Ela fecha sozinha;"
+                    " se não fechar, pode fechar.</p>").encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
         if path == "/api/estado":
             est = ler_estado()
             cfg = ler_cfg()
@@ -642,6 +722,7 @@ def main():
     except OSError:
         print(f"O Catalogozera já está rodando (porta {PORT} ocupada).")
         return
+    _mem["inicio"] = time.time()
     print(f"\n--- iniciado em {time.strftime('%d/%m/%Y %H:%M:%S')} ---")
     threading.Thread(target=laco, daemon=True).start()
     cfg = ler_cfg()

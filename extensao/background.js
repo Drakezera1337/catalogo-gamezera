@@ -17,11 +17,19 @@ chrome.alarms.onAlarm.addListener(a => { if (a.name === "tick") tick(); });
 function armar() { chrome.alarms.create("tick", { periodInMinutes: 1 }); tick(); }
 armar();
 
+// O servidor abre este perfil do Chrome sozinho quando há trabalho e a extensão está quieta (às vezes numa
+// janela com /acordar): já acordou, então fecha essa janela.
+async function fecharJanelaAcordar() {
+  const abas = await chrome.tabs.query({ url: ["http://localhost/acordar*", "http://127.0.0.1/acordar*"] }).catch(() => []);
+  for (const t of abas) await chrome.tabs.remove(t.id).catch(() => {});
+}
+
 let ocupado = false;
 async function tick() {
   if (ocupado) return;
   ocupado = true;
   try {
+    await fecharJanelaAcordar();
     for (let volta = 0; volta < 20; volta++) {          // depois de uma tarefa, já pega a próxima
       let tarefa;
       try { tarefa = (await (await fetch(API + "/api/tarefa", { cache: "no-store" })).json()).tarefa; }
