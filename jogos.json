@@ -270,8 +270,8 @@
    "id": "pes2020",
    "nome": "eFootball PES 2020",
    "preco": 120,
-   "qtd": 1,
-   "status": "disponivel"
+   "qtd": 0,
+   "status": "vendido"
   },
   {
    "id": "pes2018",
