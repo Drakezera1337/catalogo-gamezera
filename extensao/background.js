@@ -35,7 +35,7 @@ async function tick() {
       try { tarefa = (await (await fetch(API + "/api/tarefa", { cache: "no-store" })).json()).tarefa; }
       catch (e) { return; }                              // servidor do PC desligado
       if (!tarefa) return;
-      if (tarefa.tipo === "listar") await listar();
+      if (tarefa.tipo === "listar") await listar(tarefa);
       else if (tarefa.tipo === "executar") await executar(tarefa);
       else return;
     }
@@ -48,9 +48,14 @@ async function enviar(caminho, corpo) {
   } catch (e) { console.warn("[catalogozera] servidor fora do ar", e); }
 }
 
-async function listar() {
+// Facebook: a lista "Seus anúncios" só carrega o resto rolando com a janela VISÍVEL. Em vez disso, usa a
+// busca da própria página ("Pesquisar seus classificados") com as palavras do nome do jogo, que o
+// servidor manda em tarefa.buscas — o Facebook devolve só os anúncios com essas palavras.
+async function listar(tarefa) {
   const res = {};
-  try { res.fb = await naPagina(URL_FB, pgFbListar, []); } catch (e) { res.erroFb = String(e.message || e); }
+  const buscas = (tarefa && tarefa.buscas) || [];
+  try { res.fb = buscas.length ? await naPagina(URL_FB, pgFbBuscar, [buscas]) : await naPagina(URL_FB, pgFbListar, []); }
+  catch (e) { res.erroFb = String(e.message || e); }
   try { res.olx = await naPagina(URL_OLX, pgOlxListar, []); } catch (e) { res.erroOlx = String(e.message || e); }
   await enviar("/api/anuncios", res);
 }
@@ -58,18 +63,15 @@ async function listar() {
 async function executar(t) {
   let r;
   try {
-    r = t.plat === "fb" ? await naPagina(URL_FB, pgFbVender, [t.anuncio])
+    r = t.plat === "fb" ? await naPagina(URL_FB + "?title_search=" + encodeURIComponent(t.anuncio.titulo || ""), pgFbVender, [t.anuncio])
                         : await naPagina(URL_OLX, pgOlxExcluir, [t.anuncio]);
   } catch (e) { r = { ok: false, erro: String(e.message || e) }; }
   await enviar("/api/resultado", { venda: t.venda, i: t.i, ok: !!(r && r.ok), erro: (r && r.erro) || "" });
 }
 
-// Abre a página numa janela própria, roda a função lá dentro e fecha a janela.
-// O Facebook só carrega o resto da lista quando a janela está VISÍVEL (atrás das outras ele para de
-// desenhar e a rolagem não traz nada): por isso a janela dele vem para a frente por alguns segundos e,
-// no fim, o foco volta para a janela do Chrome em que você estava.
+// Abre a página numa janela própria (sem roubar o foco), roda a função lá dentro e fecha a janela.
 async function naPagina(url, func, args) {
-  const naFrente = url.includes("facebook.com");
+  const naFrente = false;
   let antes = null;
   try { antes = await chrome.windows.getLastFocused(); } catch (e) {}
   const win = await chrome.windows.create({ url, focused: naFrente, width: 1100, height: 900, left: 40, top: 40 });
@@ -136,6 +138,37 @@ async function pgFbListar() {
     lista.push({ id, titulo, preco, vendido, url: num ? "https://www.facebook.com/marketplace/item/" + num + "/" : "" });
   }
   return lista;
+}
+
+// Pesquisa cada palavra na busca "Pesquisar seus classificados" e junta os anúncios achados.
+async function pgFbBuscar(buscas) {
+  const esperar = ms => new Promise(r => setTimeout(r, ms));
+  const campo = () => document.querySelector('input[aria-label="Pesquisar seus classificados"]');
+  const botoes = () => [...document.querySelectorAll('[aria-label^="Marcar como vendido "],[aria-label^="Marcar como disponível "]')];
+  for (let i = 0; i < 30 && !campo(); i++) await esperar(1000);
+  if (!campo()) return { erroPagina: "não achei a busca de \"Seus anúncios\" do Facebook" };
+  const setValor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+  const lidos = new Map();
+  for (const q of buscas.slice(0, 25)) {
+    const inp = campo();
+    inp.focus();
+    setValor.call(inp, q);
+    inp.dispatchEvent(new Event("input", { bubbles: true }));
+    // espera o resultado estabilizar (mesma quantidade de anúncios por 2 leituras seguidas)
+    let ant = -1, igual = 0;
+    await esperar(1500);
+    for (let i = 0; i < 12 && igual < 2; i++) { await esperar(700); const n = botoes().length; if (n === ant) igual++; else { igual = 0; ant = n; } }
+    for (const b of botoes()) {
+      const rotulo = b.getAttribute("aria-label");
+      const titulo = rotulo.replace(/^Marcar como (vendido|disponível) /, "").trim();
+      let card = b;
+      for (let i = 0; i < 14 && card.parentElement; i++) { card = card.parentElement; if (/R\$/.test(card.innerText) && card.innerText.includes(titulo)) break; }
+      const preco = (card.innerText.match(/R\$\s?[\d.,]+/) || [""])[0];
+      const id = "fbt:" + titulo + "|" + preco;
+      if (!lidos.has(id)) lidos.set(id, { id, titulo, preco, vendido: rotulo.startsWith("Marcar como disponível "), url: "" });
+    }
+  }
+  return [...lidos.values()];
 }
 
 async function pgFbVender(an) {

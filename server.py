@@ -322,6 +322,21 @@ def parecido(nome_jogo, titulo):
     return round(comum_a / len(a) * 0.5 + comum_b / len(b) * 0.5, 3)
 
 
+def palavras_busca(nomes):
+    """Palavras para a busca "Pesquisar seus classificados" do Facebook (procura por palavra, em qualquer
+    ordem): o nome sem acento e sem o que vem entre parênteses, e cada palavra útil sozinha."""
+    buscas = []
+    for nome in nomes:
+        t = unicodedata.normalize("NFD", str(nome or "")).encode("ascii", "ignore").decode().lower()
+        t = re.sub(r"\(.*?\)", " ", t)
+        palavras = [p for p in re.split(r"[^a-z0-9]+", t)
+                    if p and p not in _RUIDO and (len(p) >= 3 or any(ch.isdigit() for ch in p))]
+        for q in [" ".join(palavras)] + palavras:
+            if q and q not in buscas:
+                buscas.append(q)
+    return buscas[:25]
+
+
 def candidatos(nome_jogo, lista):
     res = []
     for an in lista or []:
@@ -526,10 +541,11 @@ def proxima_tarefa():
                 if item.get("ok") is None:
                     _mem["exec"] = {"em": agora, "venda": vid, "i": i}
                     return {"tipo": "executar", "venda": vid, "i": i, "plat": item["plat"], "anuncio": item}
-        # 2) listar os anúncios
+        # 2) listar os anúncios (no Facebook, pela busca da página com as palavras dos jogos)
         if est.get("precisaListar") and agora - _mem["listar_pedido"] > LISTAR_TIMEOUT_S:
             _mem["listar_pedido"] = agora
-            return {"tipo": "listar"}
+            nomes = [s.get("nome") or "" for s in est["vendas"].values() if (s.get("mkt") or {}).get("estado") == "procurando"]
+            return {"tipo": "listar", "buscas": palavras_busca(nomes)}
     return None
 
 
