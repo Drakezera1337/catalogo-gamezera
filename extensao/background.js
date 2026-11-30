@@ -8,7 +8,8 @@
 // As páginas abrem numa janela pequena, sem roubar o foco, e fecham no fim.
 
 const API = "http://localhost:8796";
-const URL_FB = "https://www.facebook.com/marketplace/you/selling";
+// só os anúncios ativos (filtro Status > Disponível e em estoque da própria página)
+const URL_FB = "https://www.facebook.com/marketplace/you/selling?state=LIVE&status%5B0%5D=IN_STOCK";
 const URL_OLX = "https://conta.olx.com.br/anuncios/publicados";
 
 chrome.runtime.onInstalled.addListener(armar);
@@ -63,7 +64,7 @@ async function listar(tarefa) {
 async function executar(t) {
   let r;
   try {
-    r = t.plat === "fb" ? await naPagina(URL_FB + "?title_search=" + encodeURIComponent(t.anuncio.titulo || ""), pgFbVender, [t.anuncio])
+    r = t.plat === "fb" ? await naPagina(URL_FB + "&title_search=" + encodeURIComponent(t.anuncio.titulo || ""), pgFbVender, [t.anuncio])
                         : await naPagina(URL_OLX, pgOlxExcluir, [t.anuncio]);
   } catch (e) { r = { ok: false, erro: String(e.message || e) }; }
   await enviar("/api/resultado", { venda: t.venda, i: t.i, ok: !!(r && r.ok), erro: (r && r.erro) || "" });
@@ -191,7 +192,9 @@ async function pgFbVender(an) {
       await esperar(1500);
     }
   }
-  if (!bt) return { ok: false, erro: "não achei o anúncio no Facebook (foi apagado ou mudou o título?)" };
+  if (!bt) return { ok: false, erro: "não achei esse anúncio ativo no Facebook (já vendido, apagado ou mudou o título?)" };
+  const seletorVendido = '[aria-label="Marcar como vendido ' + an.titulo.replace(/"/g, '\\"') + '"]';
+  const ativosAntes = document.querySelectorAll(seletorVendido).length;
   const antes = new Set([...document.querySelectorAll('[role="dialog"]')].filter(visivel));
   bt.scrollIntoView({ block: "center" });
   await esperar(500);
@@ -211,10 +214,11 @@ async function pgFbVender(an) {
     if (!prox) break;
     prox.click();
   }
-  // confere: o botão virou "Marcar como disponível"
+  // confere: o botão virou "Marcar como disponível" ou o anúncio saiu da lista de ativos (filtro da página)
   for (let i = 0; i < 10; i++) {
     await esperar(1000);
     if (acharBotao("Marcar como disponível ")) return { ok: true };
+    if (document.querySelectorAll(seletorVendido).length < ativosAntes) return { ok: true };
   }
   return { ok: false, erro: "cliquei em Marcar como vendido mas não consegui confirmar — confira no Facebook" };
 }

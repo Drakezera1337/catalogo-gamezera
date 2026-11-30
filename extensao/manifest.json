@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Catalogozera – anúncios vendidos",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Quando um jogo do catálogo Gamezera acaba, lista seus anúncios no Facebook e na OLX e, depois da sua confirmação no painel, marca como vendido (Facebook) e exclui (OLX).",
   "permissions": ["alarms", "tabs", "scripting"],
   "host_permissions": [
