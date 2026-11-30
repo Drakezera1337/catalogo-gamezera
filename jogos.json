@@ -293,8 +293,8 @@
    "id": "f1-2018",
    "nome": "F1 2018 (Edição Headline)",
    "preco": 100,
-   "qtd": 1,
-   "status": "disponivel"
+   "qtd": 0,
+   "status": "vendido"
   },
   {
    "id": "infamous-ss",
