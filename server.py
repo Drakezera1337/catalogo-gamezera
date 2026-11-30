@@ -385,6 +385,10 @@ def acordar_perfil():
     if time.time() - _mem["ping"] < 150:
         a["n"] = 0
         return
+    # a extensão pegou uma tarefa há pouco: está trabalhando (não pergunta nada enquanto isso), não está dormindo
+    ex = _mem["exec"]
+    if time.time() - max(_mem["listar_pedido"], ex["em"] if ex else 0) < 5 * 60:
+        return
     if not tem_trabalho() or not CHROME_EXE or a["n"] >= 4:
         return
     if a["n"] and time.time() - a["ultimo"] < (3 * 60 if a["n"] == 1 else 15 * 60):
