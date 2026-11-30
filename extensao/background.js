@@ -56,12 +56,26 @@ async function executar(t) {
   await enviar("/api/resultado", { venda: t.venda, i: t.i, ok: !!(r && r.ok), erro: (r && r.erro) || "" });
 }
 
-// Abre a página numa janela própria (aba ativa: o Facebook só carrega a lista com a aba visível),
-// roda a função lá dentro e fecha a janela.
+// Abre a página numa janela própria, roda a função lá dentro e fecha a janela.
+// O Facebook só carrega o resto da lista quando a janela está VISÍVEL (atrás das outras ele para de
+// desenhar e a rolagem não traz nada): por isso a janela dele vem para a frente por alguns segundos e,
+// no fim, o foco volta para a janela do Chrome em que você estava.
 async function naPagina(url, func, args) {
-  const win = await chrome.windows.create({ url, focused: false, width: 1100, height: 900, left: 40, top: 40 });
+  const naFrente = url.includes("facebook.com");
+  let antes = null;
+  try { antes = await chrome.windows.getLastFocused(); } catch (e) {}
+  const win = await chrome.windows.create({ url, focused: naFrente, width: 1100, height: 900, left: 40, top: 40 });
   const tabId = win.tabs[0].id;
   try {
+    return await rodarNaAba(tabId, func, args);
+  } finally {
+    await chrome.windows.remove(win.id).catch(() => {});
+    if (naFrente && antes && antes.focused) chrome.windows.update(antes.id, { focused: true }).catch(() => {});
+  }
+}
+
+async function rodarNaAba(tabId, func, args) {
+  {
     await new Promise((ok, erro) => {
       const fim = setTimeout(() => { chrome.tabs.onUpdated.removeListener(ouvir); erro(new Error("a página não carregou")); }, 60000);
       function ouvir(id, info) { if (id === tabId && info.status === "complete") { clearTimeout(fim); chrome.tabs.onUpdated.removeListener(ouvir); ok(); } }
@@ -75,8 +89,6 @@ async function naPagina(url, func, args) {
     ]);
     if (result && result.erroPagina) throw new Error(result.erroPagina);
     return result;
-  } finally {
-    chrome.windows.remove(win.id).catch(() => {});
   }
 }
 
@@ -92,9 +104,11 @@ async function pgFbListar() {
     return { erroPagina: "não achei a lista de anúncios do Facebook" };
   }
   let n = -1, parado = 0;
-  while (parado < 3 && n < 400) {                       // rola até a lista parar de crescer
+  while (parado < 4 && n < 400) {                       // rola até a lista parar de crescer
+    const bs = botoes();
+    if (bs.length) bs[bs.length - 1].scrollIntoView({ block: "end" });
     window.scrollTo(0, document.body.scrollHeight);
-    await esperar(1800);
+    await esperar(2000);
     const k = botoes().length;
     if (k === n) parado++; else { parado = 0; n = k; }
   }
