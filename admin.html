@@ -786,7 +786,9 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
           if(p==="olx"&&m.pulaOlx){ h+=`<div class="lin">OLX: não precisa (vendido pelo OLX Pay, a OLX já encerrou o anúncio).</div>`; continue; }
           const c=(m[p]||{}).candidatos||[], ids=new Set(c.map(x=>x.id));
           const outros=((statusCache.anuncios||{})[p]||[]).filter(a=>!a.vendido&&!ids.has(a.id));
-          h+=`<div class="lin">${NOME_PLAT[p]}:</div><div class="cands">`+(c.length?c.map(a=>`<label><input type="checkbox" data-p="${p}" value="${esc(a.id)}" ${a.score>=0.9?"checked":""}>${esc(a.titulo)}<small>${esc(a.preco||"")}</small></label>`).join(""):`<div class="lin">Nenhum anúncio parecido encontrado.</div>`)+`</div>`;
+          // vem marcado: parecido de verdade (≥0,9) ou o melhor de longe (≥0,75 e 0,1 acima do 2º)
+          const marcar=(a,i)=>a.score>=0.9||(i===0&&a.score>=0.75&&(!c[1]||c[1].score<=a.score-0.1));
+          h+=`<div class="lin">${NOME_PLAT[p]}:</div><div class="cands">`+(c.length?c.map((a,i)=>`<label><input type="checkbox" data-p="${p}" value="${esc(a.id)}" ${marcar(a,i)?"checked":""}>${esc(a.titulo)}<small>${esc(a.preco||"")}</small></label>`).join(""):`<div class="lin">Nenhum anúncio parecido encontrado.</div>`)+`</div>`;
           if(outros.length) h+=`<details><summary>Escolher outro anúncio do ${NOME_PLAT[p]} (${outros.length})</summary><div class="cands">${outros.map(a=>`<label><input type="checkbox" data-p="${p}" value="${esc(a.id)}">${esc(a.titulo)}<small>${esc(a.preco||"")}</small></label>`).join("")}</div></details>`;
         }
         const erros=Object.values((statusCache.anuncios||{}).erros||{});
