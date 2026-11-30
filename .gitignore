@@ -1,3 +1,8 @@
 .claude/
 server.log
 *.pem
+servidor.json
+estado.json
+*.tmp
+server.log.1
+__pycache__/

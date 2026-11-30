@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Catalogozera – anúncios vendidos",
+  "version": "1.0.0",
+  "description": "Quando um jogo do catálogo Gamezera acaba, lista seus anúncios no Facebook e na OLX e, depois da sua confirmação no painel, marca como vendido (Facebook) e exclui (OLX).",
+  "permissions": ["alarms", "tabs", "scripting"],
+  "host_permissions": [
+    "http://localhost:8796/*",
+    "https://www.facebook.com/*",
+    "https://conta.olx.com.br/*",
+    "https://www.olx.com.br/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" }
+}
