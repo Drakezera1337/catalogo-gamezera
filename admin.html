@@ -270,6 +270,7 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
       <p id="fSoDesb" style="margin:0;font-size:12px" hidden>A foto sai sem preços, com a etiqueta da plataforma (PS4, PS2, PS1) em cada capa.</p>
       <button class="btn" id="fGerar">Gerar</button>
       <div id="fPrev" style="display:flex;flex-direction:column;gap:10px"></div>
+      <button class="btn" id="fProx" hidden>📋 Copiar próxima foto</button>
       <div class="linha" id="fAcoes" hidden>
         <button class="btn" id="fShare" style="flex:1">Compartilhar</button>
         <button class="btn2" id="fBaixar" style="flex:1">Salvar</button>
@@ -688,7 +689,7 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
       }
       $("#fPrev").innerHTML=fotos.map((f,i)=>`<div style="display:flex;flex-direction:column;gap:6px"><img src="${f.url}" style="width:100%;border-radius:10px;border:1px solid var(--line)">
         <button class="btn2" data-copiar="${i}">📋 Copiar${fotos.length>1?` foto ${i+1}`:" foto"}</button></div>`).join("");
-      $("#fAcoes").hidden=false;
+      $("#fAcoes").hidden=false; proxFoto=0; atualizaProx();
       $("#fShare").hidden=!(navigator.canShare && navigator.canShare({files:[new File([fotos[0].blob],fotos[0].nome,{type:"image/jpeg"})]}));
   }
   // pasta padrão (Chrome/Edge no PC): escolhida uma vez, lembrada no IndexedDB
@@ -726,18 +727,37 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
   const paraPng = blob => new Promise((ok,erro)=>{ const i=new Image(), u=URL.createObjectURL(blob);
     i.onload=()=>{ const c=document.createElement("canvas"); c.width=i.naturalWidth; c.height=i.naturalHeight; c.getContext("2d").drawImage(i,0,0); URL.revokeObjectURL(u); c.toBlob(b=>b?ok(b):erro(new Error("falha ao converter")),"image/png"); };
     i.onerror=erro; i.src=u; });
-  $("#fPrev").addEventListener("click",async e=>{
-    const b=e.target.closest("[data-copiar]"); if(!b) return;
-    const f=fotos[+b.dataset.copiar]; if(!f) return;
-    if(!(navigator.clipboard&&window.ClipboardItem)){ toast("Este navegador não deixa copiar imagens. Use Salvar ou Compartilhar.","erro"); return; }
-    const txt=b.textContent;
+  async function copiarFoto(i){
+    const f=fotos[i]; if(!f) return false;
+    if(!(navigator.clipboard&&window.ClipboardItem)){ toast("Este navegador não deixa copiar imagens. Use Salvar ou Compartilhar.","erro"); return false; }
     try{
       if(!f.png) f.png=paraPng(f.blob);
       await navigator.clipboard.write([new ClipboardItem({"image/png":f.png})]);
-      b.textContent="✓ Copiada!"; toast("Foto copiada. É só colar (Ctrl+V) no WhatsApp.","ok");
-      setTimeout(()=>b.textContent=txt,2000);
-    }catch(err){ toast("Não consegui copiar: "+err.message,"erro"); }
+      return true;
+    }catch(err){ toast("Não consegui copiar: "+err.message,"erro"); return false; }
+  }
+  $("#fPrev").addEventListener("click",async e=>{
+    const b=e.target.closest("[data-copiar]"); if(!b) return;
+    const i=+b.dataset.copiar, txt=b.textContent;
+    if(!await copiarFoto(i)) return;
+    b.textContent="✓ Copiada!"; toast("Foto copiada. É só colar (Ctrl+V) no WhatsApp.","ok");
+    setTimeout(()=>b.textContent=txt,2000);
+    proxFoto=i+1; atualizaProx();
   });
+  // copiar em sequência: cada clique copia a foto seguinte (o navegador só guarda uma imagem por vez)
+  let proxFoto=0;
+  function atualizaProx(){
+    const b=$("#fProx"); b.hidden=fotos.length<2;
+    b.textContent = proxFoto>=fotos.length ? `✓ Todas as ${fotos.length} copiadas · recomeçar` : proxFoto===0 ? `📋 Copiar foto 1 de ${fotos.length}` : `📋 Copiar próxima: foto ${proxFoto+1} de ${fotos.length}`;
+  }
+  $("#fProx").onclick=async()=>{
+    if(proxFoto>=fotos.length) proxFoto=0;
+    const i=proxFoto;
+    if(!await copiarFoto(i)) return;
+    proxFoto=i+1; atualizaProx();
+    toast(`Foto ${i+1} de ${fotos.length} copiada. Cole (Ctrl+V) no WhatsApp${proxFoto<fotos.length?" e clique de novo para a próxima":""}.`,"ok");
+    const img=$("#fPrev").querySelectorAll("img")[i]; if(img){ img.style.outline="3px solid var(--verde)"; setTimeout(()=>img.style.outline="",1500); }
+  };
   $("#fShare").onclick=async()=>{
     try{ await navigator.share({files:fotos.map(f=>new File([f.blob],f.nome,{type:"image/jpeg"})),title:"Catálogo Gamezera"}); }
     catch(e){ if(e.name!=="AbortError") toast("Não deu para compartilhar. Use Baixar.","erro"); }
