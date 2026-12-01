@@ -102,6 +102,16 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .cands label small{color:var(--mut);margin-left:auto;white-space:nowrap}
 .venda details{font-size:13px;color:var(--mut);margin:6px 0}
 .venda details summary{cursor:pointer}
+.abasP{display:flex;gap:6px;padding:4px;background:var(--bg2);border:1px solid var(--line);border-radius:999px;width:max-content;max-width:100%;margin:0 0 12px}
+.abasP button{border-radius:999px;padding:8px 14px;font-size:13px;font-weight:800;color:var(--mut);white-space:nowrap}
+.abasP button.on{background:linear-gradient(90deg,var(--azul),var(--roxo));color:#fff}
+.plats{display:flex;gap:4px}
+.plats button{border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;font-weight:800;color:var(--mut)}
+.plats button.on[data-plat=PS4]{background:#003791;border-color:#2f6fd6;color:#fff}
+.plats button.on[data-plat=PS2]{background:#141414;border-color:#8a8fb0;color:#fff}
+.plats button.on[data-plat=PS1]{background:#7b8190;border-color:#7b8190;color:#fff}
+.dica{color:var(--mut);font-size:12px;margin:2px 0 10px}
+.dica a{color:var(--ciano)}
 </style>
 </head>
 <body>
@@ -128,6 +138,11 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
 
   <!-- painel -->
   <section id="painel" hidden>
+    <nav class="abasP" id="abasP">
+      <button class="on" data-aba="midia">🎮 Mídia física</button>
+      <button data-aba="desb">🔓 PS4 desbloqueado</button>
+    </nav>
+    <div id="abaMidia">
     <div class="resumo" id="resumo"></div>
     <div class="linha" style="margin-bottom:4px">
       <button class="btn" id="novoBtn">+ Adicionar jogo</button>
@@ -152,6 +167,28 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
     </div>
     <p style="color:var(--mut);font-size:12px;margin:2px 0 10px">A posição (1º, 2º…) é a ordem "Mais vendidos" do catálogo. Arraste pelo ⠿ ou use ↑ ↓ para mudar. O botão 🎁 Kit marca os jogos que podem ir de brinde com o PS4.</p>
     <div id="lista"></div>
+    </div>
+
+    <div id="abaDesb" hidden>
+      <div class="resumo" id="resumoD"></div>
+      <div class="linha" style="margin-bottom:4px">
+        <button class="btn" id="novoDBtn">+ Adicionar jogo</button>
+        <button class="btn2" id="fotoDBtn">🖼️ Gerar foto</button>
+        <label class="btn2" style="cursor:pointer">📥 Importar lista (CSV)<input type="file" id="csvIn" accept=".csv,text/csv" hidden></label>
+      </div>
+      <div class="filtros">
+        <input id="buscaD" type="search" placeholder="Buscar jogo...">
+        <select id="filtroD">
+          <option value="">Todas as plataformas</option>
+          <option value="PS4">PS4</option><option value="PS2">PS2</option><option value="PS1">PS1</option>
+          <option value="semfoto">📷 Sem foto oficial</option>
+        </select>
+      </div>
+      <p class="dica">Jogos baixados para instalar no PS4 desbloqueado do cliente. Aparecem na aba <b>PS4 desbloqueado</b> do catálogo
+        (<a href="./#desbloqueados" target="_blank" rel="noopener">link direto</a>). A ordem é a de "Mais populares": arraste pelo ⠿.
+        O <b>Importar lista</b> lê o CSV dos HDs e acrescenta só os jogos novos.</p>
+      <div id="listaD"></div>
+    </div>
   </section>
   <p class="box" id="carregando">Carregando…</p>
 </div>
@@ -187,10 +224,29 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
   </div>
 </div>
 
+<!-- novo jogo desbloqueado -->
+<div class="modal" id="mNovoD">
+  <div class="box">
+    <h2>Adicionar jogo desbloqueado</h2>
+    <div class="form">
+      <label>Nome do jogo<input id="dNome" placeholder="Ex.: Bully"></label>
+      <div class="linha">
+        <label style="flex:1">Plataforma<select id="dPlat"><option>PS4</option><option>PS2</option><option>PS1</option></select></label>
+        <label style="flex:1">Tamanho (GB)<input id="dGb" type="number" min="0" step="0.1" inputmode="decimal"></label>
+      </div>
+      <label>Capa (foto)<input id="dCapa" type="file" accept="image/*"></label>
+      <div class="linha" style="justify-content:flex-end">
+        <button class="btn2" data-fechar>Cancelar</button>
+        <button class="btn" id="dOk">Adicionar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- foto -->
 <div class="modal" id="mFoto">
   <div class="box" style="max-width:560px;max-height:92vh;overflow-y:auto">
-    <h2>Foto do catálogo com preços</h2>
+    <h2 id="fTitulo">Foto do catálogo com preços</h2>
     <div class="form">
       <label>Quais jogos<select id="fQuais">
         <option value="todos">Todos os jogos</option>
@@ -206,9 +262,12 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
         <option value="12">Várias fotos de 12 jogos (capas maiores)</option>
         <option value="0">Uma foto só com todos os jogos</option>
       </select></label>
+      <div id="fSoMidia" class="form">
       <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="fReserv" checked> Incluir jogos reservados</label>
       <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="fCheg" checked> Incluir jogos chegando</label>
       <p style="margin:0;font-size:12px">Jogos vendidos não entram. A foto usa os dados que estão no painel agora.</p>
+      </div>
+      <p id="fSoDesb" style="margin:0;font-size:12px" hidden>A foto sai sem preços, com a etiqueta da plataforma (PS4, PS2, PS1) em cada capa.</p>
       <button class="btn" id="fGerar">Gerar</button>
       <div id="fPrev" style="display:flex;flex-direction:column;gap:10px"></div>
       <div class="linha" id="fAcoes" hidden>
@@ -284,6 +343,7 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
   const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 
   let token="", original=null, dados=null, capasNovas={}; // capasNovas[id] = base64 jpg
+  let desbOriginal='{"jogos":[]}\n', desbOrig={jogos:[]}, desb={jogos:[]}, capasDNovas={}; // aba PS4 desbloqueado
   const ls = { get:k=>{try{return localStorage.getItem(k)||""}catch(e){return ""}}, set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}, del:k=>{try{localStorage.removeItem(k)}catch(e){}} };
 
   function toast(t,tipo){ const el=$("#toast"); el.textContent=t; el.className="toast "+(tipo||""); el.style.display="block"; clearTimeout(toast.t); toast.t=setTimeout(()=>el.style.display="none", tipo==="erro"?7000:4000); }
@@ -302,7 +362,10 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
     original = b64dec(f.content);
     dados = JSON.parse(original);
     capasNovas = {};
-    render();
+    const fd = await gh(`/contents/desbloqueados.json?ref=${RAMO}`,{permite404:true});
+    desbOriginal = fd ? b64dec(fd.content) : '{"jogos":[]}\n';
+    desbOrig = JSON.parse(desbOriginal); desb = JSON.parse(desbOriginal); capasDNovas = {};
+    render(); renderD();
   }
 
   // ---------- tela ----------
@@ -343,7 +406,10 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
     $("#resumo").innerHTML = `<span><b>${dados.jogos.length}</b> jogos</span>`+ST.map(([v,t])=>`<span>${t}: <b>${c[v]}</b></span>`).join("")+`<span>🎁 Kit: <b>${dados.jogos.filter(j=>j.kit).length}</b></span>`
       +(()=>{ const n=dados.jogos.filter(j=>j.preco==null&&(j.status||"disponivel")!=="vendido").length; return n?`<span style="border-color:var(--amar);color:var(--amar)">💲 Sem preço: <b>${n}</b></span>`:""; })()
       +(()=>{ const n=dados.jogos.filter(j=>j.semfoto).length; return n?`<span style="border-color:var(--verm);color:#ff6b8a">📷 Sem foto: <b>${n}</b></span>`:""; })();
-    const n = contarMudancas();
+    barra();
+  }
+  function barra(){
+    const n = contarMudancas() + contarDesb();
     $("#barra").hidden = n===0;
     $("#barraMsg").innerHTML = `<b>${n}</b> ${n===1?"alteração":"alterações"} não publicada${n===1?"":"s"}`;
   }
@@ -393,38 +459,37 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
       dados.jogos=dados.jogos.filter(x=>x.id!==id); delete capasNovas[id]; el.remove(); resumo();
     }
   });
-  // ---------- arrastar para reordenar (mouse e toque) ----------
+  // ---------- arrastar para reordenar (mouse e toque), nas duas listas ----------
   let drag=null;
-  const lista$=$("#lista");
   function posicionar(){
-    const el=drag.el, y=drag.y;
+    const el=drag.el, y=drag.y, box=drag.box;
     let alvo=null;
-    for(const x of lista$.querySelectorAll(".jogo")){ if(x===el) continue; const r=x.getBoundingClientRect(); if(y<r.top+r.height/2){ alvo=x; break; } }
-    if(alvo){ if(el.nextElementSibling!==alvo) lista$.insertBefore(el,alvo); }
-    else if(lista$.lastElementChild!==el) lista$.appendChild(el);
+    for(const x of box.querySelectorAll(".jogo")){ if(x===el) continue; const r=x.getBoundingClientRect(); if(y<r.top+r.height/2){ alvo=x; break; } }
+    if(alvo){ if(el.nextElementSibling!==alvo) box.insertBefore(el,alvo); }
+    else if(box.lastElementChild!==el) box.appendChild(el);
   }
-  lista$.addEventListener("pointerdown",e=>{
+  [$("#lista"),$("#listaD")].forEach(box=>box.addEventListener("pointerdown",e=>{
     const h=e.target.closest("[data-alca]"); if(!h||e.button>0) return;
     e.preventDefault();
-    const el=h.closest(".jogo"); drag={el,y:e.clientY,ordem:[...lista$.querySelectorAll(".jogo")].map(x=>x.dataset.id).join()};
+    const el=h.closest(".jogo"); drag={el,box,y:e.clientY,ordem:[...box.querySelectorAll(".jogo")].map(x=>x.dataset.id).join()};
     el.classList.add("arrastando"); document.body.classList.add("arrastando");
     try{ h.setPointerCapture(e.pointerId); }catch(_){}
     drag.timer=setInterval(()=>{ if(!drag) return; const bar=$("#barra").hidden?0:70;
       const v = drag.y<90 ? -14 : drag.y>innerHeight-bar-90 ? 14 : 0; if(v){ scrollBy(0,v); posicionar(); } },16);
-  });
+  }));
   addEventListener("pointermove",e=>{ if(!drag) return; drag.y=e.clientY; posicionar(); });
   function soltar(){
     if(!drag) return;
-    const {el,timer,ordem}=drag; drag=null; clearInterval(timer);
+    const {el,timer,ordem,box}=drag; drag=null; clearInterval(timer);
     el.classList.remove("arrastando"); document.body.classList.remove("arrastando");
-    if([...lista$.querySelectorAll(".jogo")].map(x=>x.dataset.id).join()===ordem) return;
-    const J=dados.jogos, j=J.find(x=>x.id===el.dataset.id);
+    if([...box.querySelectorAll(".jogo")].map(x=>x.dataset.id).join()===ordem) return;
+    const eD=box.id==="listaD", J=eD?desb.jogos:dados.jogos, j=J.find(x=>x.id===el.dataset.id);
     const prox=el.nextElementSibling&&el.nextElementSibling.dataset.id, ant=el.previousElementSibling&&el.previousElementSibling.dataset.id;
     J.splice(J.indexOf(j),1);
     if(prox) J.splice(J.findIndex(x=>x.id===prox),0,j);
     else if(ant) J.splice(J.findIndex(x=>x.id===ant)+1,0,j);
     else J.push(j);
-    render();
+    eD?renderD():render();
   }
   addEventListener("pointerup",soltar); addEventListener("pointercancel",soltar);
 
@@ -438,7 +503,7 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
   });
   $("#busca").addEventListener("input",render);
   $("#filtro").addEventListener("change",render);
-  $("#desfazer").onclick=()=>{ if(confirm("Descartar todas as alterações não publicadas?")){ dados=JSON.parse(original); capasNovas={}; render(); } };
+  $("#desfazer").onclick=()=>{ if(confirm("Descartar todas as alterações não publicadas?")){ dados=JSON.parse(original); capasNovas={}; desb=JSON.parse(desbOriginal); capasDNovas={}; render(); renderD(); } };
 
   function reduzir(file){
     return new Promise((ok,erro)=>{
@@ -471,6 +536,20 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
   $("#publicar").onclick=async()=>{
     const bt=$("#publicar"); bt.disabled=true; bt.textContent="Publicando…";
     try{
+      const mudouJ=contarMudancas()>0, mudouD=contarDesb()>0;
+      for (const [id,b64] of Object.entries(capasDNovas)){
+        if(!desb.jogos.some(j=>j.id===id)) continue;
+        const atual=await gh(`/contents/capas-desb/${id}.jpg?ref=${RAMO}`,{permite404:true});
+        await gh(`/contents/capas-desb/${id}.jpg`,{method:"PUT",body:JSON.stringify({message:`Capa (desbloqueado): ${id}`,content:b64,branch:RAMO,...(atual?{sha:atual.sha}:{})})});
+        const j=desb.jogos.find(x=>x.id===id); j.v=Date.now(); delete j.semfoto;
+      }
+      if(mudouD){
+        const atualD=await gh(`/contents/desbloqueados.json?ref=${RAMO}`,{permite404:true});
+        const textoD=JSON.stringify(desb,null,1)+"\n";
+        await gh(`/contents/desbloqueados.json`,{method:"PUT",body:JSON.stringify({message:`Desbloqueados atualizados pelo painel (${contarDesb()} alterações)`,content:b64enc(textoD),branch:RAMO,...(atualD?{sha:atualD.sha}:{})})});
+        desbOriginal=textoD; desbOrig=JSON.parse(textoD); capasDNovas={}; renderD();
+      }
+      if(mudouJ){
       for (const [id,b64] of Object.entries(capasNovas)){
         if(!dados.jogos.some(j=>j.id===id)) continue;
         const atual=await gh(`/contents/capas/${id}.jpg?ref=${RAMO}`,{permite404:true});
@@ -481,12 +560,13 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
       const texto=JSON.stringify(dados,null,1)+"\n";
       await gh(`/contents/jogos.json`,{method:"PUT",body:JSON.stringify({message:`Catálogo atualizado pelo painel (${contarMudancas()} alterações)`,content:b64enc(texto),sha:atual.sha,branch:RAMO})});
       original=texto; capasNovas={}; render();
+      }
       toast("Publicado! O catálogo dos clientes atualiza em cerca de 1 minuto.","ok");
     }catch(e){
       toast("Erro ao publicar: "+e.message+(e.status===401||e.status===403?" (token inválido ou sem permissão)":""),"erro");
     }finally{ bt.disabled=false; bt.textContent="Publicar"; }
   };
-  window.addEventListener("beforeunload",e=>{ if(dados&&contarMudancas()){ e.preventDefault(); e.returnValue=""; } });
+  window.addEventListener("beforeunload",e=>{ if(dados&&contarMudancas()+contarDesb()){ e.preventDefault(); e.returnValue=""; } });
 
   // ---------- foto do catálogo ----------
   let fotos = [], prefixo = "catalogo-gamezera"; // [{blob,url,nome}]
@@ -501,9 +581,10 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
     return out;
   }
 
-  async function desenhar(jogos, pag, totPag, totJogos, cols, kit){
+  const COR_PLAT={PS4:["#003791","#fff"],PS2:["#141414","#fff"],PS1:["#7b8190","#fff"]};
+  async function desenhar(jogos, pag, totPag, totJogos, cols, kit, dz){
     const W=1080, M=36, G=18, cw=(W-2*M-(cols-1)*G)/cols, f=cw/187, ch=cw*4/3;
-    const comPreco=!kit;
+    const comPreco=!kit&&!dz;
     const nomeH=Math.round(44*f), precoH=comPreco?Math.round(40*f):0, cardH=ch+nomeH+precoH+Math.round(14*f);
     const rows=Math.ceil(jogos.length/cols), topo=250, rodape=120;
     const H=topo+rows*cardH+(rows-1)*G+rodape;
@@ -518,12 +599,13 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
     x.textAlign="center"; x.textBaseline="alphabetic";
     x.font="italic 900 52px Montserrat"; const tg=x.createLinearGradient(W/2-220,0,W/2+220,0);
     tg.addColorStop(0,"#33d6ff"); tg.addColorStop(.45,"#2f8cff"); tg.addColorStop(1,"#9b4dff"); x.fillStyle=tg;
-    x.fillText(kit?"KIT PS4 · BRINDES":"CATÁLOGO PS4",W/2,212);
+    x.fillText(dz?"PS4 DESBLOQUEADO":kit?"KIT PS4 · BRINDES":"CATÁLOGO PS4",W/2,212);
     x.font="500 22px Montserrat"; x.fillStyle="#9aa0c8";
-    x.fillText(kit?`Escolha ${kit.n} ${kit.n===1?"jogo":"jogos"} de brinde · ${totJogos} opções${totPag>1?` · foto ${pag} de ${totPag}`:""}`
+    x.fillText(dz?`Escolha os jogos para o seu PS4 · ${totJogos} jogos${dz.plat?" de "+dz.plat:""}${totPag>1?` · foto ${pag} de ${totPag}`:""}`
+              :kit?`Escolha ${kit.n} ${kit.n===1?"jogo":"jogos"} de brinde · ${totJogos} opções${totPag>1?` · foto ${pag} de ${totPag}`:""}`
                   :`Mídia física · ${totJogos} jogos${totPag>1?` · foto ${pag} de ${totPag}`:""}`,W/2,240);
     // capas
-    const imgs=await Promise.all(jogos.map(j=>carregaImg(capasNovas[j.id]?"data:image/jpeg;base64,"+capasNovas[j.id]:`capas/${j.id}.jpg${j.v?"?v="+j.v:""}`)));
+    const imgs=await Promise.all(jogos.map(j=>carregaImg(dz?capaDSrc(j):capasNovas[j.id]?"data:image/jpeg;base64,"+capasNovas[j.id]:`capas/${j.id}.jpg${j.v?"?v="+j.v:""}`)));
     jogos.forEach((j,i)=>{
       const cx=M+(i%cols)*(cw+G), cy=topo+Math.floor(i/cols)*(cardH+G), r=14*f;
       x.save(); rr(x,cx,cy,cw,cardH,r); x.fillStyle="#161a38"; x.fill(); x.strokeStyle="#262b55"; x.lineWidth=2; x.stroke(); x.clip();
@@ -533,15 +615,17 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
         const s=Math.max(cw/im.width,ch/im.height), sw=cw/s, sh=ch/s; x.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,cx,cy,cw,ch);
       }
       x.restore();
-      // selo PS4
-      x.fillStyle="#003791"; rr(x,cx+8*f,cy+8*f,44*f,22*f,5*f); x.fill();
-      x.fillStyle="#fff"; x.font=`800 ${13*f}px Montserrat`; x.textAlign="center"; x.fillText("PS4",cx+30*f,cy+24*f);
-      const s=j.status||"disponivel";
+      // selo da plataforma
+      const pl=j.plat||"PS4", cp=COR_PLAT[pl]||COR_PLAT.PS4;
+      x.fillStyle=cp[0]; rr(x,cx+8*f,cy+8*f,44*f,22*f,5*f); x.fill();
+      if(pl==="PS2"){ x.strokeStyle="#8a8fb0"; x.lineWidth=1.5*f; x.stroke(); }
+      x.fillStyle=cp[1]; x.font=`800 ${13*f}px Montserrat`; x.textAlign="center"; x.fillText(pl,cx+30*f,cy+24*f);
+      const s=dz?"disponivel":j.status||"disponivel";
       if(s==="reservado"||s==="chegando"){
         x.fillStyle=s==="reservado"?"#ffb020":"#2f8cff"; rr(x,cx+8*f,cy+ch-38*f,cw-16*f,30*f,7*f); x.fill();
         x.fillStyle=s==="reservado"?"#2a1a00":"#fff"; x.font=`800 ${14*f}px Montserrat`;
         x.fillText(s==="reservado"?"RESERVADO":"CHEGANDO",cx+cw/2,cy+ch-18*f);
-      } else if(j.qtd>1 && !kit){
+      } else if(j.qtd>1 && !kit && !dz){
         x.fillStyle="rgba(0,0,0,.75)"; rr(x,cx+cw-92*f,cy+8*f,84*f,22*f,5*f); x.fill();
         x.fillStyle="#fff"; x.font=`700 ${12*f}px Montserrat`; x.fillText(`${j.qtd} unidades`,cx+cw-50*f,cy+23*f);
       }
@@ -557,16 +641,31 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
     const fy=H-rodape+30;
     x.textAlign="center";
     x.fillStyle="#25d366"; rr(x,W/2-330,fy,660,62,16); x.fill();
-    x.fillStyle="#062b14"; x.font="800 28px Montserrat"; x.fillText(kit?"Escolha pelo WhatsApp (22) 99608-4127":"Peça pelo WhatsApp (22) 99608-4127",W/2,fy+41);
+    x.fillStyle="#062b14"; x.font="800 28px Montserrat"; x.fillText(kit||dz?"Escolha pelo WhatsApp (22) 99608-4127":"Peça pelo WhatsApp (22) 99608-4127",W/2,fy+41);
     return new Promise(ok=>c.toBlob(ok,"image/jpeg",0.92));
   }
 
   $("#fQuais").onchange=()=>{ $("#fKitOp").hidden=$("#fQuais").value!=="kit"; };
-  $("#fotoBtn").onclick=()=>{ $("#fPrev").innerHTML=""; $("#fAcoes").hidden=true; abrir("#mFoto"); };
+  let modoFoto="midia"; const quaisMidia=$("#fQuais").innerHTML;
+  function abrirFoto(modo){
+    modoFoto=modo; const d=modo==="desb";
+    $("#fTitulo").textContent=d?"Foto dos jogos para PS4 desbloqueado":"Foto do catálogo com preços";
+    $("#fQuais").innerHTML=d?`<option value="">Todas as plataformas</option>`+["PS4","PS2","PS1"].filter(p=>desb.jogos.some(j=>(j.plat||"PS4")===p)).map(p=>`<option value="${p}">Só ${p}</option>`).join(""):quaisMidia;
+    $("#fKitOp").hidden=true; $("#fSoMidia").hidden=d; $("#fSoDesb").hidden=!d;
+    $("#fPrev").innerHTML=""; $("#fAcoes").hidden=true; abrir("#mFoto");
+  }
+  $("#fotoBtn").onclick=()=>abrirFoto("midia");
+  $("#fotoDBtn").onclick=()=>abrirFoto("desb");
   $("#fGerar").onclick=async()=>{
     const bt=$("#fGerar"); bt.disabled=true; bt.textContent="Gerando…";
     try{
       await Promise.all(["italic 900 52px Montserrat","800 28px Montserrat","700 15px Montserrat","500 22px Montserrat","600 20px Montserrat"].map(f=>document.fonts.load(f)));
+      if(modoFoto==="desb"){
+        const plat=$("#fQuais").value, lista=desb.jogos.filter(j=>!plat||(j.plat||"PS4")===plat);
+        if(!lista.length){ toast("Nenhum jogo para mostrar.","erro"); return; }
+        prefixo="desbloqueados-gamezera"+(plat?"-"+plat.toLowerCase():"");
+        await gerarFotos(lista,null,{plat}); return;
+      }
       const ok={disponivel:true, reservado:$("#fReserv").checked, chegando:$("#fCheg").checked, vendido:false};
       const ordemSt={disponivel:0,chegando:1,reservado:2};
       const quais=$("#fQuais").value, soKit=quais==="kit", foraKit=quais==="forakit";
@@ -575,20 +674,23 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
         .sort((a,b)=>(ordemSt[a.j.status||"disponivel"]-ordemSt[b.j.status||"disponivel"])||a.i-b.i).map(o=>o.j);
       if(!lista.length){ toast(soKit?"Nenhum jogo marcado como 🎁 Kit (ou todos vendidos).":foraKit?"Nenhum jogo fora do kit para mostrar.":"Nenhum jogo para mostrar.","erro"); return; }
       prefixo=soKit?"kit-gamezera":foraKit?"catalogo-fora-kit-gamezera":"catalogo-gamezera";
+      await gerarFotos(lista,kit,null);
+    }catch(e){ toast("Erro ao gerar a foto: "+e.message,"erro"); }
+    finally{ bt.disabled=false; bt.textContent="Gerar"; }
+  };
+  async function gerarFotos(lista,kit,dz){
       const por=+$("#fFormato").value||lista.length, cols=por===12?4:5;
       const pags=[]; for(let i=0;i<lista.length;i+=por) pags.push(lista.slice(i,i+por));
       fotos.forEach(f=>URL.revokeObjectURL(f.url)); fotos=[];
       for(let p=0;p<pags.length;p++){
-        const blob=await desenhar(pags[p],p+1,pags.length,lista.length,cols,kit);
+        const blob=await desenhar(pags[p],p+1,pags.length,lista.length,cols,kit,dz);
         fotos.push({blob,url:URL.createObjectURL(blob),nome:`${prefixo}${pags.length>1?"-"+(p+1):""}.jpg`});
       }
       $("#fPrev").innerHTML=fotos.map((f,i)=>`<div style="display:flex;flex-direction:column;gap:6px"><img src="${f.url}" style="width:100%;border-radius:10px;border:1px solid var(--line)">
         <button class="btn2" data-copiar="${i}">📋 Copiar${fotos.length>1?` foto ${i+1}`:" foto"}</button></div>`).join("");
       $("#fAcoes").hidden=false;
       $("#fShare").hidden=!(navigator.canShare && navigator.canShare({files:[new File([fotos[0].blob],fotos[0].nome,{type:"image/jpeg"})]}));
-    }catch(e){ toast("Erro ao gerar a foto: "+e.message,"erro"); }
-    finally{ bt.disabled=false; bt.textContent="Gerar"; }
-  };
+  }
   // pasta padrão (Chrome/Edge no PC): escolhida uma vez, lembrada no IndexedDB
   const idb = (modo,fn) => new Promise((ok,erro)=>{ const r=indexedDB.open("gz_painel",1);
     r.onupgradeneeded=()=>r.result.createObjectStore("cfg"); r.onerror=()=>erro(r.error);
@@ -640,6 +742,139 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
     try{ await navigator.share({files:fotos.map(f=>new File([f.blob],f.nome,{type:"image/jpeg"})),title:"Catálogo Gamezera"}); }
     catch(e){ if(e.name!=="AbortError") toast("Não deu para compartilhar. Use Baixar.","erro"); }
   };
+
+  // ---------- aba PS4 desbloqueado ----------
+  const PLATS=["PS4","PS2","PS1"];
+  function capaDSrc(j){ return capasDNovas[j.id] ? "data:image/jpeg;base64,"+capasDNovas[j.id] : `capas-desb/${j.id}.jpg${j.v?"?v="+j.v:""}`; }
+  function mudouD(j){
+    const o=desbOrig.jogos.find(x=>x.id===j.id);
+    if(!o) return "novo";
+    return (o.nome!==j.nome || (o.plat||"PS4")!==(j.plat||"PS4") || (o.gb??null)!==(j.gb??null) || capasDNovas[j.id]) ? "mudou" : "";
+  }
+  function contarDesb(){
+    const o=desbOrig.jogos, ids=new Set(desb.jogos.map(j=>j.id));
+    const ordemMudou = o.filter(j=>ids.has(j.id)).map(j=>j.id).join() !== desb.jogos.filter(j=>o.some(x=>x.id===j.id)).map(j=>j.id).join();
+    return desb.jogos.filter(j=>mudouD(j)).length + o.filter(j=>!ids.has(j.id)).length + (ordemMudou?1:0);
+  }
+  function itemDHTML(j){
+    const p=j.plat||"PS4";
+    return `<div class="jogo ${mudouD(j)}" data-id="${j.id}">
+      <div class="thumb"><img src="${capaDSrc(j)}" alt="" onerror="this.onerror=null;this.src='icon-192.png'"><label>Trocar<input type="file" accept="image/*" data-capa></label></div>
+      <div class="campos">
+        <div style="display:flex;gap:8px;align-items:center"><button class="alca" data-alca title="Arraste para mudar a posição" aria-label="Arrastar">⠿</button><input class="nome" style="flex:1;min-width:0" value="${esc(j.nome)}" data-f="nome" aria-label="Nome"><span class="semf"${j.semfoto?"":" hidden"}>Sem foto</span></div>
+        <div class="nums">
+          <span class="plats">${PLATS.map(x=>`<button data-plat="${x}" class="${p===x?"on":""}">${x}</button>`).join("")}</span>
+          <label>GB<input class="q" type="number" min="0" step="0.1" inputmode="decimal" value="${j.gb??""}" data-f="gb"></label>
+          <span class="mover"><button data-mv="-1" title="Subir na ordem">↑</button><span>${desb.jogos.indexOf(j)+1}º</span><button data-mv="1" title="Descer na ordem">↓</button></span>
+          <button class="del" data-del>Excluir</button>
+        </div>
+      </div></div>`;
+  }
+  function renderD(){
+    const t=norm($("#buscaD").value.trim()), f=$("#filtroD").value;
+    const l=desb.jogos.filter(j=>(!t||norm(j.nome).includes(t)) && (!f||(f==="semfoto"?j.semfoto:(j.plat||"PS4")===f)));
+    $("#listaD").innerHTML = l.length ? l.map(itemDHTML).join("") : `<p class="box">Nenhum jogo. Use <b>+ Adicionar jogo</b> ou <b>Importar lista</b>.</p>`;
+    resumoD();
+  }
+  function resumoD(){
+    const J=desb.jogos, gb=J.reduce((a,j)=>a+(j.gb||0),0), sf=J.filter(j=>j.semfoto).length;
+    $("#resumoD").innerHTML=`<span><b>${J.length}</b> jogos</span>`+PLATS.map(p=>`<span>${p}: <b>${J.filter(j=>(j.plat||"PS4")===p).length}</b></span>`).join("")
+      +`<span>Total: <b>${Math.round(gb).toLocaleString("pt-BR")} GB</b></span>`+(sf?`<span style="border-color:var(--verm);color:#ff6b8a">📷 Sem foto: <b>${sf}</b></span>`:"");
+    barra();
+  }
+  function atualizaItemD(id){
+    const el=document.querySelector(`#listaD .jogo[data-id="${CSS.escape(id)}"]`); if(!el) return;
+    el.classList.remove("mudou","novo"); const m=mudouD(desb.jogos.find(j=>j.id===id)); if(m) el.classList.add(m);
+    resumoD();
+  }
+  $("#abasP").addEventListener("click",e=>{
+    const b=e.target.closest("[data-aba]"); if(!b) return;
+    document.querySelectorAll("#abasP button").forEach(x=>x.classList.toggle("on",x===b));
+    $("#abaMidia").hidden=b.dataset.aba!=="midia"; $("#abaDesb").hidden=b.dataset.aba!=="desb";
+  });
+  $("#buscaD").addEventListener("input",renderD);
+  $("#filtroD").addEventListener("change",renderD);
+  $("#listaD").addEventListener("input",e=>{
+    const f=e.target.dataset.f; if(!f) return;
+    const id=e.target.closest(".jogo").dataset.id, j=desb.jogos.find(x=>x.id===id);
+    if(f==="nome") j.nome=e.target.value;
+    else if(f==="gb"){ if(e.target.value==="") delete j.gb; else j.gb=Math.max(0,Math.round(+e.target.value*10)/10); }
+    atualizaItemD(id);
+  });
+  $("#listaD").addEventListener("click",e=>{
+    const el=e.target.closest(".jogo"); if(!el) return;
+    const id=el.dataset.id, j=desb.jogos.find(x=>x.id===id);
+    const pb=e.target.closest("[data-plat]");
+    if(pb){ j.plat=pb.dataset.plat; el.querySelectorAll(".plats button").forEach(b=>b.classList.toggle("on",b===pb)); atualizaItemD(id); return; }
+    const mv=e.target.closest("[data-mv]");
+    if(mv){
+      const a=desb.jogos.indexOf(j), b=a+(+mv.dataset.mv);
+      if(b<0||b>=desb.jogos.length) return;
+      [desb.jogos[a],desb.jogos[b]]=[desb.jogos[b],desb.jogos[a]];
+      renderD();
+      const novo=document.querySelector(`#listaD .jogo[data-id="${CSS.escape(id)}"]`); if(novo) novo.scrollIntoView({block:"center"});
+      return;
+    }
+    if(e.target.closest("[data-del]")){
+      if(!confirm(`Tirar "${j.nome}" da lista de desbloqueados?`)) return;
+      desb.jogos=desb.jogos.filter(x=>x.id!==id); delete capasDNovas[id]; el.remove(); resumoD();
+    }
+  });
+  $("#listaD").addEventListener("change",async e=>{
+    if(!e.target.matches("[data-capa]")||!e.target.files[0]) return;
+    const el=e.target.closest(".jogo"), id=el.dataset.id;
+    try { capasDNovas[id]=await reduzir(e.target.files[0]); } catch(err){ toast("Não consegui ler essa imagem.","erro"); return; }
+    el.querySelector(".thumb img").src="data:image/jpeg;base64,"+capasDNovas[id];
+    el.querySelector(".semf").hidden=true;
+    atualizaItemD(id);
+  });
+  function novoIdD(nome,plat){
+    let base=(plat!=="PS4"?plat.toLowerCase()+"-":"")+(norm(nome).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"jogo"), id=base, i=2;
+    while(desb.jogos.some(j=>j.id===id)) id=base+"-"+(i++);
+    return id;
+  }
+  $("#novoDBtn").onclick=()=>{ ["#dNome","#dGb","#dCapa"].forEach(s=>$(s).value=""); $("#dPlat").value="PS4"; abrir("#mNovoD"); $("#dNome").focus(); };
+  $("#dOk").onclick=async()=>{
+    const nome=$("#dNome").value.trim(); if(!nome){ toast("Digite o nome do jogo.","erro"); return; }
+    const plat=$("#dPlat").value, id=novoIdD(nome,plat), j={id,nome,plat};
+    if($("#dGb").value!=="") j.gb=Math.max(0,Math.round(+$("#dGb").value*10)/10);
+    if($("#dCapa").files[0]){ try{ capasDNovas[id]=await reduzir($("#dCapa").files[0]); }catch(e){ toast("Não consegui ler a imagem da capa.","erro"); return; } }
+    else j.semfoto=true;
+    desb.jogos.push(j); $("#mNovoD").classList.remove("on");
+    $("#buscaD").value=""; $("#filtroD").value=""; renderD();
+    const el=document.querySelector(`#listaD .jogo[data-id="${CSS.escape(id)}"]`); if(el) el.scrollIntoView({block:"center",behavior:"smooth"});
+    toast(`"${nome}" adicionado no fim da lista. Depois toque em Publicar.`,"ok");
+  };
+  // Importar o CSV dos HDs (colunas: HD;Título;Plataforma;ID;Região;Tipo;Versão;Tamanho (GB);Arquivo;Observação)
+  function limparNome(t){
+    return t.replace(/\[[^\]]*\]/g,"").replace(/\bSuperPSX(\.com)?\b/ig,"").replace(/\s+By\s+.+$/i,"").replace(/\s{2,}/g," ").trim();
+  }
+  function platDoCsv(r){
+    if(!/PS1|PS2/i.test(r.plat)) return "PS4";
+    return /^S[CL][UE]S[01]\d{4}$/i.test(r.cod) || /^SCUS94/i.test(r.cod) ? "PS1" : "PS2";
+  }
+  $("#csvIn").addEventListener("change",async e=>{
+    const file=e.target.files[0]; e.target.value=""; if(!file) return;
+    let txt=await file.text(); txt=txt.replace(/^\uFEFF/,"");
+    const linhas=txt.split(/\r?\n/).filter(l=>l.trim()), sep=linhas[0].includes(";")?";":",";
+    const rows=linhas.slice(1).map(l=>{ const c=l.split(sep); return {titulo:(c[1]||"").trim(),plat:(c[2]||"").trim(),cod:(c[3]||"").trim(),tipo:(c[5]||"").trim(),gb:parseFloat((c[7]||"0").replace(",","."))||0,arq:c[8]||""}; });
+    const extra={}; // atualizações e DLCs somam no tamanho do jogo
+    rows.filter(r=>r.cod&&/Atualiza|DLC/i.test(r.tipo)).forEach(r=>{ extra[r.cod]=(extra[r.cod]||0)+r.gb; });
+    const jogos=rows.filter(r=>r.titulo && !r.titulo.startsWith("-") && (r.tipo==="Jogo" || (!r.tipo && /^CUSA/i.test(r.cod||r.arq.match(/CUSA\d+/)?.[0]||""))));
+    let novos=0, atual=0; const vistos=new Set();
+    for(const r of jogos){
+      if(!r.cod) r.cod=(r.arq.match(/CUSA\d{5}/i)||[""])[0].toUpperCase();
+      const plat=platDoCsv(r), nome=limparNome(r.titulo), chave=r.cod||norm(nome)+plat;
+      if(vistos.has(chave)) continue; vistos.add(chave);
+      const gb=Math.round((r.gb+(extra[r.cod]||0))*10)/10;
+      const ja=desb.jogos.find(j=>(r.cod&&j.cod===r.cod) || (norm(j.nome)===norm(nome)&&(j.plat||"PS4")===plat));
+      if(ja){ if(gb>(ja.gb||0)+0.05){ ja.gb=gb; atual++; } if(!ja.cod&&r.cod) ja.cod=r.cod; continue; }
+      desb.jogos.push({id:novoIdD(nome,plat),nome,plat,gb,...(r.cod?{cod:r.cod}:{}),semfoto:true}); novos++;
+    }
+    renderD();
+    toast(novos||atual ? `${novos} jogo${novos===1?"":"s"} novo${novos===1?"":"s"} (no fim da lista, sem capa: use Trocar)${atual?` e ${atual} tamanho${atual===1?"":"s"} atualizado${atual===1?"":"s"}`:""}. Confira e Publique.` : "Nenhum jogo novo nessa lista.", novos||atual?"ok":"");
+    if(novos){ $("#filtroD").value="semfoto"; renderD(); }
+  });
 
   // ---------- vendas (Gist secreto + servidor do PC) ----------
   // A venda vai para vendas.json num Gist secreto "Catalogozera – vendas". O servidor do PC (server.py)
@@ -856,7 +1091,7 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
     new QRCode($("#qr"),{text:url,width:220,height:220,correctLevel:QRCode.CorrectLevel.L});
     abrir("#mQr");
   };
-  $("#sair").onclick=()=>{ if(contarMudancas()&&!confirm("Há alterações não publicadas. Sair mesmo assim?")) return; ls.del(CHAVE); location.reload(); };
+  $("#sair").onclick=()=>{ if(contarMudancas()+contarDesb()&&!confirm("Há alterações não publicadas. Sair mesmo assim?")) return; ls.del(CHAVE); location.reload(); };
 
   async function entrar(t){
     token=t; $("#carregando").hidden=false; $("#login").hidden=true;

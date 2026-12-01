@@ -3,6 +3,14 @@
 Catálogo de jogos PS4 da Gamezera para os clientes (`index.html`) e painel de edição (`admin.html`),
 publicados no GitHub Pages: https://drakezera1337.github.io/catalogo-gamezera/
 
+## Aba "PS4 desbloqueado"
+
+Jogos baixados para instalar no PS4 desbloqueado do cliente: `desbloqueados.json` (id, nome, `plat` PS4/PS2/PS1,
+`gb` = jogo + atualizações/DLCs, `cod` = CUSA/SLUS do pacote) e capas em `capas-desb/`.
+Link direto para o cliente: https://drakezera1337.github.io/catalogo-gamezera/#desbloqueados
+No painel, aba **🔓 PS4 desbloqueado**: editar, arrastar, trocar capa, gerar foto (sem preços, etiqueta da plataforma)
+e **Importar lista (CSV)** dos HDs, que acrescenta só os jogos novos (reconhece pelo `cod`).
+
 ## Vendas pelo painel → Gestão e anúncios
 
 ```

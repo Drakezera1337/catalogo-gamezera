@@ -1,0 +1,704 @@
+{
+ "jogos": [
+  {
+   "id": "gta5",
+   "nome": "GTA V",
+   "plat": "PS4",
+   "gb": 41.7,
+   "cod": "CUSA00419"
+  },
+  {
+   "id": "fc26",
+   "nome": "EA Sports FC 26",
+   "plat": "PS4",
+   "gb": 81.3,
+   "cod": "CUSA52342"
+  },
+  {
+   "id": "fc27",
+   "nome": "EA Sports FC 27",
+   "plat": "PS4",
+   "gb": 63.7,
+   "cod": "CUSA57220",
+   "semfoto": true
+  },
+  {
+   "id": "pes2021",
+   "nome": "eFootball PES 2021 Season Update",
+   "plat": "PS4",
+   "gb": 38.9,
+   "cod": "CUSA18740"
+  },
+  {
+   "id": "rdr2",
+   "nome": "Red Dead Redemption 2",
+   "plat": "PS4",
+   "gb": 79.4,
+   "cod": "CUSA03041"
+  },
+  {
+   "id": "gow-ragnarok",
+   "nome": "God of War Ragnarök",
+   "plat": "PS4",
+   "gb": 84.3,
+   "cod": "CUSA34384"
+  },
+  {
+   "id": "gow",
+   "nome": "God of War (2018)",
+   "plat": "PS4",
+   "gb": 36.1,
+   "cod": "CUSA07408"
+  },
+  {
+   "id": "spiderman",
+   "nome": "Marvel's Spider-Man",
+   "plat": "PS4",
+   "gb": 40.4,
+   "cod": "CUSA02299"
+  },
+  {
+   "id": "miles-morales",
+   "nome": "Marvel's Spider-Man: Miles Morales",
+   "plat": "PS4",
+   "gb": 38.3,
+   "cod": "CUSA17776"
+  },
+  {
+   "id": "cod-bo6",
+   "nome": "Call of Duty: Black Ops 6",
+   "plat": "PS4",
+   "gb": 87.4,
+   "cod": "CUSA23827",
+   "semfoto": true
+  },
+  {
+   "id": "mk11",
+   "nome": "Mortal Kombat 11",
+   "plat": "PS4",
+   "gb": 36.6,
+   "cod": "CUSA11518"
+  },
+  {
+   "id": "tlou2",
+   "nome": "The Last of Us Part II",
+   "plat": "PS4",
+   "gb": 72.8,
+   "cod": "CUSA07820"
+  },
+  {
+   "id": "tlou-rem",
+   "nome": "The Last of Us Remastered",
+   "plat": "PS4",
+   "gb": 33.6,
+   "cod": "CUSA00557"
+  },
+  {
+   "id": "ghost",
+   "nome": "Ghost of Tsushima",
+   "plat": "PS4",
+   "gb": 45.3,
+   "cod": "CUSA13323"
+  },
+  {
+   "id": "minecraft",
+   "nome": "Minecraft (Edição PlayStation 4)",
+   "plat": "PS4",
+   "gb": 2.5,
+   "cod": "CUSA00265"
+  },
+  {
+   "id": "elden-ring",
+   "nome": "Elden Ring (Shadow of the Erdtree)",
+   "plat": "PS4",
+   "gb": 29.5,
+   "cod": "CUSA18723"
+  },
+  {
+   "id": "hogwarts",
+   "nome": "Hogwarts Legacy",
+   "plat": "PS4",
+   "gb": 36.3,
+   "cod": "CUSA12771"
+  },
+  {
+   "id": "re4",
+   "nome": "Resident Evil 4 (Remake)",
+   "plat": "PS4",
+   "gb": 24.4,
+   "cod": "CUSA33388"
+  },
+  {
+   "id": "re-village",
+   "nome": "Resident Evil Village",
+   "plat": "PS4",
+   "gb": 26.4,
+   "cod": "CUSA18008",
+   "semfoto": true
+  },
+  {
+   "id": "uncharted4",
+   "nome": "Uncharted 4: A Thief's End",
+   "plat": "PS4",
+   "gb": 44.2,
+   "cod": "CUSA00341"
+  },
+  {
+   "id": "dbz-kakarot",
+   "nome": "Dragon Ball Z: Kakarot",
+   "plat": "PS4",
+   "gb": 30.5,
+   "cod": "CUSA14655"
+  },
+  {
+   "id": "naruto-storm4",
+   "nome": "Naruto Shippuden: Ultimate Ninja Storm 4",
+   "plat": "PS4",
+   "gb": 32.6,
+   "cod": "CUSA02412"
+  },
+  {
+   "id": "demon-slayer2",
+   "nome": "Demon Slayer: The Hinokami Chronicles 2",
+   "plat": "PS4",
+   "gb": 19.9,
+   "cod": "CUSA44357",
+   "semfoto": true
+  },
+  {
+   "id": "sf6",
+   "nome": "Street Fighter 6",
+   "plat": "PS4",
+   "gb": 66.5,
+   "cod": "CUSA31498",
+   "semfoto": true
+  },
+  {
+   "id": "tekken7",
+   "nome": "Tekken 7",
+   "plat": "PS4",
+   "gb": 38.1,
+   "cod": "CUSA06014",
+   "semfoto": true
+  },
+  {
+   "id": "ufc4",
+   "nome": "EA Sports UFC 4",
+   "plat": "PS4",
+   "gb": 23.0,
+   "cod": "CUSA14204"
+  },
+  {
+   "id": "wwe2k25",
+   "nome": "WWE 2K25",
+   "plat": "PS4",
+   "gb": 38.1,
+   "cod": "CUSA48576",
+   "semfoto": true
+  },
+  {
+   "id": "f1-24",
+   "nome": "F1 24",
+   "plat": "PS4",
+   "gb": 36.6,
+   "cod": "CUSA44372",
+   "semfoto": true
+  },
+  {
+   "id": "nfs-heat",
+   "nome": "Need for Speed Heat",
+   "plat": "PS4",
+   "gb": 24.5,
+   "cod": "CUSA15081"
+  },
+  {
+   "id": "nfs-payback",
+   "nome": "Need for Speed Payback",
+   "plat": "PS4",
+   "gb": 22.1,
+   "cod": "CUSA05999"
+  },
+  {
+   "id": "days-gone",
+   "nome": "Days Gone",
+   "plat": "PS4",
+   "gb": 36.0,
+   "cod": "CUSA08966"
+  },
+  {
+   "id": "horizon",
+   "nome": "Horizon Zero Dawn",
+   "plat": "PS4",
+   "gb": 37.7,
+   "cod": "CUSA01967",
+   "semfoto": true
+  },
+  {
+   "id": "witcher3",
+   "nome": "The Witcher 3: Wild Hunt (GOTY)",
+   "plat": "PS4",
+   "gb": 37.3,
+   "cod": "CUSA05571"
+  },
+  {
+   "id": "batman-ak",
+   "nome": "Batman: Arkham Knight",
+   "plat": "PS4",
+   "gb": 43.5,
+   "cod": "CUSA00133"
+  },
+  {
+   "id": "crash4",
+   "nome": "Crash Bandicoot 4: It's About Time",
+   "plat": "PS4",
+   "gb": 21.0,
+   "cod": "CUSA19035"
+  },
+  {
+   "id": "it-takes-two",
+   "nome": "It Takes Two",
+   "plat": "PS4",
+   "gb": 34.3,
+   "cod": "CUSA16746"
+  },
+  {
+   "id": "jedi-survivor",
+   "nome": "Star Wars Jedi: Survivor",
+   "plat": "PS4",
+   "gb": 51.2,
+   "cod": "CUSA33778",
+   "semfoto": true
+  },
+  {
+   "id": "cod-ww2",
+   "nome": "Call of Duty: WWII",
+   "plat": "PS4",
+   "gb": 75.9,
+   "cod": "CUSA08603"
+  },
+  {
+   "id": "ps2-bomba-patch",
+   "nome": "Bomba Patch 2026 (Março)",
+   "plat": "PS2",
+   "gb": 1.8,
+   "cod": "BPMA02026",
+   "semfoto": true
+  },
+  {
+   "id": "ps2-bully",
+   "nome": "Bully",
+   "plat": "PS2",
+   "gb": 2.4,
+   "cod": "CUSA03507",
+   "semfoto": true
+  },
+  {
+   "id": "ps2-gow",
+   "nome": "God of War",
+   "plat": "PS2",
+   "gb": 3.4,
+   "cod": "SCUS97399",
+   "semfoto": true
+  },
+  {
+   "id": "ps2-gow2",
+   "nome": "God of War II",
+   "plat": "PS2",
+   "gb": 6.6,
+   "cod": "SCES54206",
+   "semfoto": true
+  },
+  {
+   "id": "ps2-dbz-bt3",
+   "nome": "Dragon Ball Z: Budokai Tenkaichi 3",
+   "plat": "PS2",
+   "gb": 2.0,
+   "cod": "SLES54945",
+   "semfoto": true
+  },
+  {
+   "id": "ps2-nfs-mw",
+   "nome": "Need for Speed: Most Wanted",
+   "plat": "PS2",
+   "gb": 3.5,
+   "cod": "SLUS21351",
+   "semfoto": true
+  },
+  {
+   "id": "ps2-nfs-u2",
+   "nome": "Need for Speed: Underground 2",
+   "plat": "PS2",
+   "gb": 2.8,
+   "cod": "SLES52725",
+   "semfoto": true
+  },
+  {
+   "id": "ps1-yugioh-fm",
+   "nome": "Yu-Gi-Oh! Forbidden Memories",
+   "plat": "PS1",
+   "gb": 0.2,
+   "cod": "SLUS01411",
+   "semfoto": true
+  },
+  {
+   "id": "ac-mirage",
+   "nome": "Assassin's Creed Mirage",
+   "plat": "PS4",
+   "gb": 21.7,
+   "cod": "CUSA33151"
+  },
+  {
+   "id": "bloodborne",
+   "nome": "Bloodborne",
+   "plat": "PS4",
+   "gb": 24.6,
+   "cod": "CUSA00900"
+  },
+  {
+   "id": "darksiders-genesis",
+   "nome": "Darksiders Genesis",
+   "plat": "PS4",
+   "gb": 9.2,
+   "cod": "CUSA12979"
+  },
+  {
+   "id": "dmc5",
+   "nome": "Devil May Cry 5",
+   "plat": "PS4",
+   "gb": 29.3,
+   "cod": "CUSA08216"
+  },
+  {
+   "id": "jump-force",
+   "nome": "Jump Force",
+   "plat": "PS4",
+   "gb": 13.3,
+   "cod": "CUSA11638"
+  },
+  {
+   "id": "lies-of-p",
+   "nome": "Lies of P",
+   "plat": "PS4",
+   "gb": 19.4,
+   "cod": "CUSA36847"
+  },
+  {
+   "id": "shadow-of-war",
+   "nome": "Middle-earth: Shadow of War",
+   "plat": "PS4",
+   "gb": 36.2,
+   "cod": "CUSA04408"
+  },
+  {
+   "id": "naruto-trilogy",
+   "nome": "Naruto Shippuden: Ultimate Ninja Storm Trilogy",
+   "plat": "PS4",
+   "gb": 15.9,
+   "cod": "CUSA06417"
+  },
+  {
+   "id": "sekiro",
+   "nome": "Sekiro: Shadows Die Twice",
+   "plat": "PS4",
+   "gb": 11.3,
+   "cod": "CUSA13801"
+  },
+  {
+   "id": "dark-souls3",
+   "nome": "Dark Souls III: The Fire Fades Edition",
+   "plat": "PS4",
+   "gb": 21.8,
+   "cod": "CUSA07439"
+  },
+  {
+   "id": "infamous-ss",
+   "nome": "inFamous Second Son",
+   "plat": "PS4",
+   "gb": 22.4,
+   "cod": "CUSA00004"
+  },
+  {
+   "id": "outlast2",
+   "nome": "Outlast 2",
+   "plat": "PS4",
+   "gb": 17.4,
+   "cod": "CUSA06623"
+  },
+  {
+   "id": "gt-sport",
+   "nome": "Gran Turismo Sport",
+   "plat": "PS4",
+   "gb": 40.0,
+   "cod": "CUSA02168"
+  },
+  {
+   "id": "mvc-collection",
+   "nome": "Marvel vs. Capcom Fighting Collection: Arcade Classics",
+   "plat": "PS4",
+   "gb": 3.5,
+   "cod": "CUSA46747"
+  },
+  {
+   "id": "samurai-shodown",
+   "nome": "Samurai Shodown",
+   "plat": "PS4",
+   "gb": 17.5,
+   "cod": "CUSA15915"
+  },
+  {
+   "id": "kof2002um",
+   "nome": "The King of Fighters 2002 Unlimited Match",
+   "plat": "PS4",
+   "gb": 1.2,
+   "cod": "CUSA03785",
+   "semfoto": true
+  },
+  {
+   "id": "umvc3",
+   "nome": "Ultimate Marvel vs. Capcom 3",
+   "plat": "PS4",
+   "gb": 3.8,
+   "cod": "CUSA04622",
+   "semfoto": true
+  },
+  {
+   "id": "silksong",
+   "nome": "Hollow Knight: Silksong",
+   "plat": "PS4",
+   "gb": 2.5,
+   "cod": "CUSA39420",
+   "semfoto": true
+  },
+  {
+   "id": "aot2",
+   "nome": "Attack on Titan 2",
+   "plat": "PS4",
+   "gb": 20.6,
+   "cod": "CUSA08956",
+   "semfoto": true
+  },
+  {
+   "id": "blasphemous2",
+   "nome": "Blasphemous 2",
+   "plat": "PS4",
+   "gb": 2.1,
+   "cod": "CUSA44317",
+   "semfoto": true
+  },
+  {
+   "id": "dead-island2",
+   "nome": "Dead Island 2",
+   "plat": "PS4",
+   "gb": 23.6,
+   "cod": "CUSA27043",
+   "semfoto": true
+  },
+  {
+   "id": "gow3",
+   "nome": "God of War III Remastered",
+   "plat": "PS4",
+   "gb": 38.9,
+   "cod": "CUSA01715",
+   "semfoto": true
+  },
+  {
+   "id": "hellblade",
+   "nome": "Hellblade: Senua's Sacrifice",
+   "plat": "PS4",
+   "gb": 13.2,
+   "cod": "CUSA07511",
+   "semfoto": true
+  },
+  {
+   "id": "hot-wheels",
+   "nome": "Hot Wheels Unleashed",
+   "plat": "PS4",
+   "gb": 10.7,
+   "cod": "CUSA25502",
+   "semfoto": true
+  },
+  {
+   "id": "just-cause4",
+   "nome": "Just Cause 4",
+   "plat": "PS4",
+   "gb": 39.1,
+   "cod": "CUSA09254",
+   "semfoto": true
+  },
+  {
+   "id": "madmax",
+   "nome": "Mad Max",
+   "plat": "PS4",
+   "gb": 31.4,
+   "cod": "CUSA02703"
+  },
+  {
+   "id": "marvel-cosmic",
+   "nome": "Marvel Cosmic Invasion",
+   "plat": "PS4",
+   "gb": 0.6,
+   "cod": "CUSA54308",
+   "semfoto": true
+  },
+  {
+   "id": "mvc-infinite",
+   "nome": "Marvel vs. Capcom: Infinite",
+   "plat": "PS4",
+   "gb": 35.5,
+   "cod": "CUSA06400",
+   "semfoto": true
+  },
+  {
+   "id": "avengers",
+   "nome": "Marvel's Avengers",
+   "plat": "PS4",
+   "gb": 43.5,
+   "cod": "CUSA14030",
+   "semfoto": true
+  },
+  {
+   "id": "mh-world",
+   "nome": "Monster Hunter: World",
+   "plat": "PS4",
+   "gb": 13.3,
+   "cod": "CUSA07708",
+   "semfoto": true
+  },
+  {
+   "id": "one-piece-pw4",
+   "nome": "One Piece: Pirate Warriors 4",
+   "plat": "PS4",
+   "gb": 30.5,
+   "cod": "CUSA17226",
+   "semfoto": true
+  },
+  {
+   "id": "overcooked2",
+   "nome": "Overcooked! 2",
+   "plat": "PS4",
+   "gb": 2.2,
+   "cod": "CUSA10870",
+   "semfoto": true
+  },
+  {
+   "id": "rdr",
+   "nome": "Red Dead Redemption",
+   "plat": "PS4",
+   "gb": 9.0,
+   "cod": "CUSA36843",
+   "semfoto": true
+  },
+  {
+   "id": "saint-seiya",
+   "nome": "Saint Seiya: Soldiers' Soul",
+   "plat": "PS4",
+   "gb": 3.4,
+   "cod": "CUSA02437",
+   "semfoto": true
+  },
+  {
+   "id": "shadow-tr",
+   "nome": "Shadow of the Tomb Raider",
+   "plat": "PS4",
+   "gb": 30.6,
+   "cod": "CUSA10872",
+   "semfoto": true
+  },
+  {
+   "id": "sifu",
+   "nome": "Sifu",
+   "plat": "PS4",
+   "gb": 7.9,
+   "cod": "CUSA30202",
+   "semfoto": true
+  },
+  {
+   "id": "sniper-resistance",
+   "nome": "Sniper Elite: Resistance",
+   "plat": "PS4",
+   "gb": 33.4,
+   "cod": "CUSA44067",
+   "semfoto": true
+  },
+  {
+   "id": "sonic-crossworlds",
+   "nome": "Sonic Racing: CrossWorlds",
+   "plat": "PS4",
+   "gb": 11.7,
+   "cod": "CUSA35016",
+   "semfoto": true
+  },
+  {
+   "id": "soulcalibur6",
+   "nome": "Soulcalibur VI",
+   "plat": "PS4",
+   "gb": 9.6,
+   "cod": "CUSA09884",
+   "semfoto": true
+  },
+  {
+   "id": "ps2-midnight-club3",
+   "nome": "Midnight Club 3: DUB Edition Remix",
+   "plat": "PS2",
+   "gb": 8.0,
+   "cod": "SLUS21355",
+   "semfoto": true
+  },
+  {
+   "id": "ps2-svr2011",
+   "nome": "WWE SmackDown vs. Raw 2011",
+   "plat": "PS2",
+   "gb": 3.3,
+   "cod": "SLES55635",
+   "semfoto": true
+  },
+  {
+   "id": "ps2-fifa-street",
+   "nome": "FIFA Street",
+   "plat": "PS2",
+   "gb": 1.4,
+   "cod": "SLUS21147",
+   "semfoto": true
+  },
+  {
+   "id": "ps2-mk-shaolin",
+   "nome": "Mortal Kombat: Shaolin Monks",
+   "plat": "PS2",
+   "gb": 2.7,
+   "cod": "SLUS21087",
+   "semfoto": true
+  },
+  {
+   "id": "ps2-black",
+   "nome": "Black",
+   "plat": "PS2",
+   "gb": 1.3,
+   "cod": "SLUS21376",
+   "semfoto": true
+  },
+  {
+   "id": "ps2-def-jam",
+   "nome": "Def Jam: Fight for NY",
+   "plat": "PS2",
+   "gb": 2.2,
+   "cod": "SLES52507",
+   "semfoto": true
+  },
+  {
+   "id": "ps1-jackie-chan",
+   "nome": "Jackie Chan Stuntmaster",
+   "plat": "PS1",
+   "gb": 0.6,
+   "cod": "SLUS00684",
+   "semfoto": true
+  },
+  {
+   "id": "ps1-nfs3",
+   "nome": "Need for Speed III: Hot Pursuit",
+   "plat": "PS1",
+   "gb": 0.4,
+   "cod": "SLUS00620",
+   "semfoto": true
+  }
+ ]
+}
