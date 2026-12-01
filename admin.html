@@ -661,7 +661,7 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
     try{
       await Promise.all(["italic 900 52px Montserrat","800 28px Montserrat","700 15px Montserrat","500 22px Montserrat","600 20px Montserrat"].map(f=>document.fonts.load(f)));
       if(modoFoto==="desb"){
-        const plat=$("#fQuais").value, lista=desb.jogos.filter(j=>!plat||(j.plat||"PS4")===plat);
+        const plat=$("#fQuais").value, lista=(ordenarPlat(),desb.jogos).filter(j=>!plat||(j.plat||"PS4")===plat);
         if(!lista.length){ toast("Nenhum jogo para mostrar.","erro"); return; }
         prefixo="desbloqueados-gamezera"+(plat?"-"+plat.toLowerCase():"");
         await gerarFotos(lista,null,{plat}); return;
@@ -770,7 +770,11 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
         </div>
       </div></div>`;
   }
+  // ordem fixa por plataforma (PS4 > PS2 > PS1), mantendo a ordem de cada grupo
+  const ordPlat = j => ({PS4:0,PS2:1,PS1:2})[j.plat||"PS4"] ?? 3;
+  function ordenarPlat(){ const pos=new Map(desb.jogos.map((j,i)=>[j,i])); desb.jogos.sort((a,b)=>ordPlat(a)-ordPlat(b)||pos.get(a)-pos.get(b)); }
   function renderD(){
+    ordenarPlat();
     const t=norm($("#buscaD").value.trim()), f=$("#filtroD").value;
     const l=desb.jogos.filter(j=>(!t||norm(j.nome).includes(t)) && (!f||(f==="semfoto"?j.semfoto:(j.plat||"PS4")===f)));
     $("#listaD").innerHTML = l.length ? l.map(itemDHTML).join("") : `<p class="box">Nenhum jogo. Use <b>+ Adicionar jogo</b> ou <b>Importar lista</b>.</p>`;
@@ -805,7 +809,7 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
     const el=e.target.closest(".jogo"); if(!el) return;
     const id=el.dataset.id, j=desb.jogos.find(x=>x.id===id);
     const pb=e.target.closest("[data-plat]");
-    if(pb){ j.plat=pb.dataset.plat; el.querySelectorAll(".plats button").forEach(b=>b.classList.toggle("on",b===pb)); atualizaItemD(id); return; }
+    if(pb){ j.plat=pb.dataset.plat; renderD(); return; }
     const mv=e.target.closest("[data-mv]");
     if(mv){
       const a=desb.jogos.indexOf(j), b=a+(+mv.dataset.mv);

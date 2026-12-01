@@ -307,7 +307,7 @@ footer a{color:var(--ciano);text-decoration:none;font-weight:700}
     const a=A(), t = norm($("#busca").value.trim()), o=$("#ordem").value, P=pos[aba];
     let r = a.J.filter(j => (!t || norm(j.nome).includes(t)) && a.filtra(j,faixa));
     const val = aba==="desb" ? (j => j.gb||0) : (j => j.preco==null ? (o==="menor"?1e9:-1) : j.preco);
-    const stOrd = aba==="desb" ? (()=>0) : (j => ORDEM_ST[st(j)]??0);
+    const stOrd = aba==="desb" ? (j => ({PS4:0,PS2:1,PS1:2})[j.plat||"PS4"] ?? 3) : (j => ORDEM_ST[st(j)]??0);
     r.sort((x,y)=> stOrd(x)-stOrd(y) || (o==="menor" ? val(x)-val(y) : o==="maior" ? val(y)-val(x) : o==="pop" ? P[x.id]-P[y.id] : 0) || x.nome.localeCompare(y.nome));
     return r;
   }
