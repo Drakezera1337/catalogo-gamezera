@@ -547,6 +547,16 @@
    "cod": "CUSA09884"
   },
   {
+   "id": "cod-mw3",
+   "nome": "Call of Duty: Modern Warfare III",
+   "plat": "PS4"
+  },
+  {
+   "id": "far-cry6",
+   "nome": "Far Cry 6",
+   "plat": "PS4"
+  },
+  {
    "id": "ps2-bully",
    "nome": "Bully",
    "plat": "PS2",
