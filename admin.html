@@ -45,6 +45,9 @@ input:focus,select:focus{border-color:var(--azul)}
 .thumb img{width:100%;height:100%;object-fit:cover}
 .thumb label{position:absolute;inset:auto 0 0 0;background:rgba(0,0,0,.7);font-size:10px;font-weight:700;text-align:center;padding:3px 0;cursor:pointer}
 .thumb input{display:none}
+.jogo.soltar{border-color:var(--verde);box-shadow:0 0 0 2px var(--verde)}
+.jogo.soltar .thumb{outline:2px dashed var(--verde);outline-offset:2px}
+.jogo.soltar .thumb::after{content:"Soltar";position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.6);font-size:12px;font-weight:800}
 .campos{display:flex;flex-direction:column;gap:8px;min-width:0}
 .campos .nome{width:100%;font-weight:700}
 .nums{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -380,7 +383,7 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
   function itemHTML(j){
     const s=j.status||"disponivel";
     return `<div class="jogo ${mudou(j)}${j.preco==null?" sempreco":""}" data-id="${j.id}">
-      <div class="thumb"><img src="${capaSrc(j)}" alt="" onerror="this.onerror=null;this.src='icon-192.png'"><label>Trocar<input type="file" accept="image/*" data-capa></label></div>
+      <div class="thumb" title="Arraste uma imagem aqui para trocar a capa"><img src="${capaSrc(j)}" alt="" onerror="this.onerror=null;this.src='icon-192.png'"><label>Trocar<input type="file" accept="image/*" data-capa></label></div>
       <div class="campos">
         <div style="display:flex;gap:8px;align-items:center"><button class="alca" data-alca title="Arraste para mudar a posição" aria-label="Arrastar">⠿</button><input class="nome" style="flex:1;min-width:0" value="${esc(j.nome)}" data-f="nome" aria-label="Nome"><span class="semp"${j.preco==null?"":" hidden"}>Sem preço</span><span class="semf"${j.semfoto?"":" hidden"}>Sem foto</span></div>
         <div class="nums">
@@ -494,13 +497,43 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
   }
   addEventListener("pointerup",soltar); addEventListener("pointercancel",soltar);
 
-  $("#lista").addEventListener("change",async e=>{
+  // troca a capa de um item (mídia ou desbloqueado) a partir de um arquivo/blob de imagem
+  async function trocarCapa(el,file){
+    const eD=!!el.closest("#listaD"), id=el.dataset.id, mapa=eD?capasDNovas:capasNovas;
+    try { mapa[id]=await reduzir(file); } catch(err){ toast("Não consegui ler essa imagem.","erro"); return; }
+    el.querySelector(".thumb img").src="data:image/jpeg;base64,"+mapa[id];
+    if(eD){ el.querySelector(".semf").hidden=true; atualizaItemD(id); }
+    else { const jj=dados.jogos.find(x=>x.id===id); if(jj.semfoto){ delete jj.semfoto; el.querySelector(".semf").hidden=true; } atualizaItem(id); }
+  }
+  $("#lista").addEventListener("change",e=>{
     if(!e.target.matches("[data-capa]")||!e.target.files[0]) return;
-    const id=e.target.closest(".jogo").dataset.id;
-    try { capasNovas[id]=await reduzir(e.target.files[0]); } catch(err){ toast("Não consegui ler essa imagem.","erro"); return; }
-    e.target.closest(".jogo").querySelector(".thumb img").src="data:image/jpeg;base64,"+capasNovas[id];
-    const jj=dados.jogos.find(x=>x.id===id); if(jj.semfoto){ delete jj.semfoto; e.target.closest(".jogo").querySelector(".semf").hidden=true; }
-    atualizaItem(id);
+    trocarCapa(e.target.closest(".jogo"),e.target.files[0]); e.target.value="";
+  });
+  // arrastar uma imagem (do PC ou de outro site) em cima de um jogo troca a capa
+  let arrasteInterno=false, alvoSoltar=null;
+  addEventListener("dragstart",()=>{ arrasteInterno=true; });
+  addEventListener("dragend",()=>{ arrasteInterno=false; });
+  const temImagem = dt => !arrasteInterno && dt && [...dt.types].some(t=>t==="Files"||t==="text/uri-list"||t==="text/html");
+  const marcar = el => { if(alvoSoltar===el) return; alvoSoltar?.classList.remove("soltar"); alvoSoltar=el; el?.classList.add("soltar"); };
+  addEventListener("dragover",e=>{
+    if(!temImagem(e.dataTransfer)) return;
+    e.preventDefault(); // não deixa o navegador abrir a imagem no lugar do painel
+    const el=e.target.closest?.("#lista .jogo, #listaD .jogo")||null;
+    e.dataTransfer.dropEffect = el ? "copy" : "none"; marcar(el);
+  });
+  addEventListener("dragleave",e=>{ if(!e.relatedTarget) marcar(null); });
+  addEventListener("drop",async e=>{
+    if(!temImagem(e.dataTransfer)) return;
+    e.preventDefault(); const el=alvoSoltar; marcar(null); if(!el) return;
+    const dt=e.dataTransfer, f=[...dt.files].find(x=>x.type.startsWith("image/"));
+    if(f) return trocarCapa(el,f);
+    if(dt.files.length) return toast("Esse arquivo não é uma imagem.","erro");
+    let url=(dt.getData("text/uri-list")||"").split(/\r?\n/).find(l=>l&&!l.startsWith("#"));
+    const html=dt.getData("text/html"), m=html&&html.match(/<img[^>]+src=["']([^"']+)["']/i);
+    if(m) url=m[1].replace(/&amp;/g,"&");
+    if(!url) return toast("Não reconheci uma imagem aí.","erro");
+    try { const r=await fetch(url); if(!r.ok) throw 0; const b=await r.blob(); if(!b.type.startsWith("image/")) throw 0; await trocarCapa(el,b); }
+    catch(_){ toast("Esse site não deixa copiar a imagem. Salve no PC e arraste o arquivo.","erro"); }
   });
   $("#busca").addEventListener("input",render);
   $("#filtro").addEventListener("change",render);
@@ -779,7 +812,7 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
   function itemDHTML(j){
     const p=j.plat||"PS4";
     return `<div class="jogo ${mudouD(j)}" data-id="${j.id}">
-      <div class="thumb"><img src="${capaDSrc(j)}" alt="" onerror="this.onerror=null;this.src='icon-192.png'"><label>Trocar<input type="file" accept="image/*" data-capa></label></div>
+      <div class="thumb" title="Arraste uma imagem aqui para trocar a capa"><img src="${capaDSrc(j)}" alt="" onerror="this.onerror=null;this.src='icon-192.png'"><label>Trocar<input type="file" accept="image/*" data-capa></label></div>
       <div class="campos">
         <div style="display:flex;gap:8px;align-items:center"><button class="alca" data-alca title="Arraste para mudar a posição" aria-label="Arrastar">⠿</button><input class="nome" style="flex:1;min-width:0" value="${esc(j.nome)}" data-f="nome" aria-label="Nome"><span class="semf"${j.semfoto?"":" hidden"}>Sem foto</span></div>
         <div class="nums">
@@ -844,13 +877,9 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
       desb.jogos=desb.jogos.filter(x=>x.id!==id); delete capasDNovas[id]; el.remove(); resumoD();
     }
   });
-  $("#listaD").addEventListener("change",async e=>{
+  $("#listaD").addEventListener("change",e=>{
     if(!e.target.matches("[data-capa]")||!e.target.files[0]) return;
-    const el=e.target.closest(".jogo"), id=el.dataset.id;
-    try { capasDNovas[id]=await reduzir(e.target.files[0]); } catch(err){ toast("Não consegui ler essa imagem.","erro"); return; }
-    el.querySelector(".thumb img").src="data:image/jpeg;base64,"+capasDNovas[id];
-    el.querySelector(".semf").hidden=true;
-    atualizaItemD(id);
+    trocarCapa(e.target.closest(".jogo"),e.target.files[0]); e.target.value="";
   });
   function novoIdD(nome,plat){
     let base=(plat!=="PS4"?plat.toLowerCase()+"-":"")+(norm(nome).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"jogo"), id=base, i=2;
