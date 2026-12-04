@@ -179,7 +179,7 @@
    "id": "ufc4",
    "nome": "EA Sports UFC 4",
    "plat": "PS4",
-   "gb": 23.0,
+   "gb": 23,
    "cod": "CUSA14204"
   },
   {
@@ -214,7 +214,7 @@
    "id": "days-gone",
    "nome": "Days Gone",
    "plat": "PS4",
-   "gb": 36.0,
+   "gb": 36,
    "cod": "CUSA08966"
   },
   {
@@ -242,7 +242,7 @@
    "id": "crash4",
    "nome": "Crash Bandicoot 4: It's About Time",
    "plat": "PS4",
-   "gb": 21.0,
+   "gb": 21,
    "cod": "CUSA19035"
   },
   {
@@ -354,7 +354,7 @@
    "id": "gt-sport",
    "nome": "Gran Turismo Sport",
    "plat": "PS4",
-   "gb": 40.0,
+   "gb": 40,
    "cod": "CUSA02168"
   },
   {
@@ -494,7 +494,7 @@
    "id": "rdr",
    "nome": "Red Dead Redemption",
    "plat": "PS4",
-   "gb": 9.0,
+   "gb": 9,
    "cod": "CUSA36843"
   },
   {
@@ -502,7 +502,8 @@
    "nome": "Saint Seiya: Soldiers' Soul",
    "plat": "PS4",
    "gb": 3.4,
-   "cod": "CUSA02437"
+   "cod": "CUSA02437",
+   "v": 1796423878184
   },
   {
    "id": "shadow-tr",
@@ -574,7 +575,7 @@
    "id": "ps2-dbz-bt3",
    "nome": "Dragon Ball Z: Budokai Tenkaichi 3",
    "plat": "PS2",
-   "gb": 2.0,
+   "gb": 2,
    "cod": "SLES54945"
   },
   {
@@ -595,7 +596,7 @@
    "id": "ps2-midnight-club3",
    "nome": "Midnight Club 3: DUB Edition Remix",
    "plat": "PS2",
-   "gb": 8.0,
+   "gb": 8,
    "cod": "SLUS21355"
   },
   {
