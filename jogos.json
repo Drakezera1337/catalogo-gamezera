@@ -489,21 +489,24 @@
    "nome": "Crash Bandicoot N. Sane Trilogy",
    "preco": 100,
    "qtd": 1,
-   "status": "disponivel"
+   "status": "disponivel",
+   "kit": true
   },
   {
    "id": "ac-unity",
    "nome": "Assassin's Creed Unity",
    "preco": 80,
    "qtd": 1,
-   "status": "disponivel"
+   "status": "disponivel",
+   "kit": true
   },
   {
    "id": "ufc",
    "nome": "EA Sports UFC",
    "preco": 80,
    "qtd": 1,
-   "status": "disponivel"
+   "status": "disponivel",
+   "kit": true
   }
  ]
 }
