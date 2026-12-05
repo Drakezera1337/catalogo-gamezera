@@ -16,7 +16,7 @@
    "id": "rdr2",
    "nome": "Red Dead Redemption 2",
    "preco": 120,
-   "qtd": 2,
+   "qtd": 1,
    "status": "disponivel"
   },
   {
@@ -111,7 +111,7 @@
    "id": "cod-ww2",
    "nome": "Call of Duty: WWII",
    "preco": 100,
-   "qtd": 2,
+   "qtd": 1,
    "status": "disponivel"
   },
   {
