@@ -117,7 +117,7 @@
   {
    "id": "cod-bo3",
    "nome": "Call of Duty: Black Ops III",
-   "preco": 8,
+   "preco": 80,
    "qtd": 1,
    "status": "disponivel"
   },
@@ -394,7 +394,7 @@
   {
    "id": "jd2017",
    "nome": "Just Dance 2017",
-   "preco": 6,
+   "preco": 60,
    "qtd": 1,
    "status": "disponivel",
    "kit": true
