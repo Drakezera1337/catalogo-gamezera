@@ -113,6 +113,10 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .plats button.on[data-plat=PS4]{background:#003791;border-color:#2f6fd6;color:#fff}
 .plats button.on[data-plat=PS2]{background:#141414;border-color:#8a8fb0;color:#fff}
 .plats button.on[data-plat=PS1]{background:#7b8190;border-color:#7b8190;color:#fff}
+.hds{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.hds .rot{font-size:11px;font-weight:800;color:var(--mut)}
+.hds button{border:1px dashed var(--line);border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700;color:var(--mut)}
+.hds button.on{border-style:solid;border-color:#c98a1b;background:#3a2a08;color:#ffd27a}
 .dica{color:var(--mut);font-size:12px;margin:2px 0 10px}
 .dica a{color:var(--ciano)}
 </style>
@@ -185,11 +189,14 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
           <option value="">Todas as plataformas</option>
           <option value="PS4">PS4</option><option value="PS2">PS2</option><option value="PS1">PS1</option>
           <option value="semfoto">📷 Sem foto oficial</option>
+          <optgroup label="Em qual HD está" id="filtroHd"></optgroup>
+          <option value="semhd">💾 Sem HD marcado</option>
         </select>
       </div>
       <p class="dica">Jogos baixados para instalar no PS4 desbloqueado do cliente. Aparecem na aba <b>PS4 desbloqueado</b> do catálogo
         (<a href="./#desbloqueados" target="_blank" rel="noopener">link direto</a>). A ordem é a de "Mais populares": arraste pelo ⠿.
-        O <b>Importar lista</b> lê o CSV dos HDs e acrescenta só os jogos novos.</p>
+        O <b>Importar lista</b> lê o CSV dos HDs e acrescenta só os jogos novos.
+        O <b>HD</b> de cada jogo (onde ele está gravado) só aparece aqui no painel; o cliente não vê.</p>
       <div id="listaD"></div>
     </div>
   </section>
@@ -237,6 +244,7 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
         <label style="flex:1">Plataforma<select id="dPlat"><option>PS4</option><option>PS2</option><option>PS1</option></select></label>
         <label style="flex:1">Tamanho (GB)<input id="dGb" type="number" min="0" step="0.1" inputmode="decimal"></label>
       </div>
+      <label>Em qual HD está<select id="dHd"></select></label>
       <label>Capa (foto)<input id="dCapa" type="file" accept="image/*"></label>
       <div class="linha" style="justify-content:flex-end">
         <button class="btn2" data-fechar>Cancelar</button>
@@ -802,7 +810,7 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
   function mudouD(j){
     const o=desbOrig.jogos.find(x=>x.id===j.id);
     if(!o) return "novo";
-    return (o.nome!==j.nome || (o.plat||"PS4")!==(j.plat||"PS4") || (o.gb??null)!==(j.gb??null) || capasDNovas[j.id]) ? "mudou" : "";
+    return (o.nome!==j.nome || (o.plat||"PS4")!==(j.plat||"PS4") || (o.gb??null)!==(j.gb??null) || (o.hd||[]).join("|")!==(j.hd||[]).join("|") || capasDNovas[j.id]) ? "mudou" : "";
   }
   function contarDesb(){
     const o=desbOrig.jogos, ids=new Set(desb.jogos.map(j=>j.id));
@@ -821,22 +829,32 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
           <span class="mover"><button data-mv="-1" title="Subir na ordem">↑</button><span>${desb.jogos.indexOf(j)+1}º</span><button data-mv="1" title="Descer na ordem">↓</button></span>
           <button class="del" data-del>Excluir</button>
         </div>
+        <div class="hds"><span class="rot">💾 HD:</span>${hdsLista().map(h=>`<button data-hd="${esc(h)}" class="${(j.hd||[]).includes(h)?"on":""}">${esc(h)}</button>`).join("")}</div>
       </div></div>`;
+  }
+  // HDs onde os jogos estão gravados (vem do CSV); a lista sai dos próprios jogos
+  const HDS_BASE=["Jogos PS4","jogos ps4 3","ps4 jogos","SSD m2 1TB"];
+  function hdsLista(){ const s=new Set(HDS_BASE); desb.jogos.forEach(j=>(j.hd||[]).forEach(h=>s.add(h))); return [...s]; }
+  function preencheHds(){
+    const f=$("#filtroD"), v=f.value;
+    $("#filtroHd").innerHTML=hdsLista().map(h=>`<option value="hd:${esc(h)}">💾 ${esc(h)}</option>`).join("");
+    f.value=v; if(f.value!==v) f.value="";
   }
   // ordem fixa por plataforma (PS4 > PS2 > PS1), mantendo a ordem de cada grupo
   const ordPlat = j => ({PS4:0,PS2:1,PS1:2})[j.plat||"PS4"] ?? 3;
   function ordenarPlat(){ const pos=new Map(desb.jogos.map((j,i)=>[j,i])); desb.jogos.sort((a,b)=>ordPlat(a)-ordPlat(b)||pos.get(a)-pos.get(b)); }
   function renderD(){
-    ordenarPlat();
+    ordenarPlat(); preencheHds();
     const t=norm($("#buscaD").value.trim()), f=$("#filtroD").value;
-    const l=desb.jogos.filter(j=>(!t||norm(j.nome).includes(t)) && (!f||(f==="semfoto"?j.semfoto:(j.plat||"PS4")===f)));
+    const l=desb.jogos.filter(j=>(!t||norm(j.nome).includes(t)) && (!f||(f==="semfoto"?j.semfoto:f==="semhd"?!(j.hd||[]).length:f.startsWith("hd:")?(j.hd||[]).includes(f.slice(3)):(j.plat||"PS4")===f)));
     $("#listaD").innerHTML = l.length ? l.map(itemDHTML).join("") : `<p class="box">Nenhum jogo. Use <b>+ Adicionar jogo</b> ou <b>Importar lista</b>.</p>`;
     resumoD();
   }
   function resumoD(){
     const J=desb.jogos, gb=J.reduce((a,j)=>a+(j.gb||0),0), sf=J.filter(j=>j.semfoto).length;
     $("#resumoD").innerHTML=`<span><b>${J.length}</b> jogos</span>`+PLATS.map(p=>`<span>${p}: <b>${J.filter(j=>(j.plat||"PS4")===p).length}</b></span>`).join("")
-      +`<span>Total: <b>${Math.round(gb).toLocaleString("pt-BR")} GB</b></span>`+(sf?`<span style="border-color:var(--verm);color:#ff6b8a">📷 Sem foto: <b>${sf}</b></span>`:"");
+      +`<span>Total: <b>${Math.round(gb).toLocaleString("pt-BR")} GB</b></span>`
+      +hdsLista().map(h=>{ const l=J.filter(j=>(j.hd||[]).includes(h)); return l.length?`<span title="Jogos gravados neste HD">💾 ${esc(h)}: <b>${l.length}</b> · ${Math.round(l.reduce((a,j)=>a+(j.gb||0),0))} GB</span>`:""; }).join("")+(sf?`<span style="border-color:var(--verm);color:#ff6b8a">📷 Sem foto: <b>${sf}</b></span>`:"");
     barra();
   }
   function atualizaItemD(id){
@@ -863,6 +881,9 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
     const id=el.dataset.id, j=desb.jogos.find(x=>x.id===id);
     const pb=e.target.closest("[data-plat]");
     if(pb){ j.plat=pb.dataset.plat; renderD(); return; }
+    const hb=e.target.closest("[data-hd]");
+    if(hb){ const h=hb.dataset.hd, l=new Set(j.hd||[]); l.has(h)?l.delete(h):l.add(h);
+      j.hd=hdsLista().filter(x=>l.has(x)); hb.classList.toggle("on",l.has(h)); atualizaItemD(id); return; }
     const mv=e.target.closest("[data-mv]");
     if(mv){
       const a=desb.jogos.indexOf(j), b=a+(+mv.dataset.mv);
@@ -886,10 +907,11 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
     while(desb.jogos.some(j=>j.id===id)) id=base+"-"+(i++);
     return id;
   }
-  $("#novoDBtn").onclick=()=>{ ["#dNome","#dGb","#dCapa"].forEach(s=>$(s).value=""); $("#dPlat").value="PS4"; abrir("#mNovoD"); $("#dNome").focus(); };
+  $("#novoDBtn").onclick=()=>{ ["#dNome","#dGb","#dCapa"].forEach(s=>$(s).value=""); $("#dPlat").value="PS4";
+    $("#dHd").innerHTML=`<option value="">— não sei —</option>`+hdsLista().map(h=>`<option>${esc(h)}</option>`).join(""); abrir("#mNovoD"); $("#dNome").focus(); };
   $("#dOk").onclick=async()=>{
     const nome=$("#dNome").value.trim(); if(!nome){ toast("Digite o nome do jogo.","erro"); return; }
-    const plat=$("#dPlat").value, id=novoIdD(nome,plat), j={id,nome,plat};
+    const plat=$("#dPlat").value, id=novoIdD(nome,plat), j={id,nome,plat,hd:$("#dHd").value?[$("#dHd").value]:[]};
     if($("#dGb").value!=="") j.gb=Math.max(0,Math.round(+$("#dGb").value*10)/10);
     if($("#dCapa").files[0]){ try{ capasDNovas[id]=await reduzir($("#dCapa").files[0]); }catch(e){ toast("Não consegui ler a imagem da capa.","erro"); return; } }
     else j.semfoto=true;
@@ -910,21 +932,25 @@ body.arrastando{user-select:none;-webkit-user-select:none;cursor:grabbing}
     const file=e.target.files[0]; e.target.value=""; if(!file) return;
     let txt=await file.text(); txt=txt.replace(/^\uFEFF/,"");
     const linhas=txt.split(/\r?\n/).filter(l=>l.trim()), sep=linhas[0].includes(";")?";":",";
-    const rows=linhas.slice(1).map(l=>{ const c=l.split(sep); return {titulo:(c[1]||"").trim(),plat:(c[2]||"").trim(),cod:(c[3]||"").trim(),tipo:(c[5]||"").trim(),gb:parseFloat((c[7]||"0").replace(",","."))||0,arq:c[8]||""}; });
+    const rows=linhas.slice(1).map(l=>{ const c=l.split(sep); return {hd:(c[0]||"").trim(),titulo:(c[1]||"").trim(),plat:(c[2]||"").trim(),cod:(c[3]||"").trim(),tipo:(c[5]||"").trim(),gb:parseFloat((c[7]||"0").replace(",","."))||0,arq:c[8]||""}; });
     const extra={}; // atualizações e DLCs somam no tamanho do jogo
     rows.filter(r=>r.cod&&/Atualiza|DLC/i.test(r.tipo)).forEach(r=>{ extra[r.cod]=(extra[r.cod]||0)+r.gb; });
     const jogos=rows.filter(r=>r.titulo && !r.titulo.startsWith("-") && (r.tipo==="Jogo" || (!r.tipo && /^CUSA/i.test(r.cod||r.arq.match(/CUSA\d+/)?.[0]||""))));
-    let novos=0, atual=0; const vistos=new Set();
+    let novos=0, atual=0, hdsAt=0; const vistos=new Set();
+    const ordHd=(l)=>{ const t=hdsLista(); return [...l].sort((a,b)=>(t.indexOf(a)+1||99)-(t.indexOf(b)+1||99)); };
     for(const r of jogos){
       if(!r.cod) r.cod=(r.arq.match(/CUSA\d{5}/i)||[""])[0].toUpperCase();
       const plat=platDoCsv(r), nome=limparNome(r.titulo), chave=r.cod||norm(nome)+plat;
+      const ja0=desb.jogos.find(j=>(r.cod&&j.cod===r.cod) || (norm(j.nome)===norm(nome)&&(j.plat||"PS4")===plat));
+      if(ja0&&r.hd&&!(ja0.hd||[]).includes(r.hd)){ ja0.hd=ordHd([...(ja0.hd||[]),r.hd]); hdsAt++; } // mesmo jogo em outro HD
       if(vistos.has(chave)) continue; vistos.add(chave);
       const gb=Math.round((r.gb+(extra[r.cod]||0))*10)/10;
       const ja=desb.jogos.find(j=>(r.cod&&j.cod===r.cod) || (norm(j.nome)===norm(nome)&&(j.plat||"PS4")===plat));
       if(ja){ if(gb>(ja.gb||0)+0.05){ ja.gb=gb; atual++; } if(!ja.cod&&r.cod) ja.cod=r.cod; continue; }
-      desb.jogos.push({id:novoIdD(nome,plat),nome,plat,gb,...(r.cod?{cod:r.cod}:{}),semfoto:true}); novos++;
+      desb.jogos.push({id:novoIdD(nome,plat),nome,plat,gb,...(r.cod?{cod:r.cod}:{}),hd:r.hd?[r.hd]:[],semfoto:true}); novos++;
     }
     renderD();
+    if(hdsAt&&!novos&&!atual){ toast(`HD marcado em ${hdsAt} jogo${hdsAt===1?"":"s"}. Confira e Publique.`,"ok"); return; }
     toast(novos||atual ? `${novos} jogo${novos===1?"":"s"} novo${novos===1?"":"s"} (no fim da lista, sem capa: use Trocar)${atual?` e ${atual} tamanho${atual===1?"":"s"} atualizado${atual===1?"":"s"}`:""}. Confira e Publique.` : "Nenhum jogo novo nessa lista.", novos||atual?"ok":"");
     if(novos){ $("#filtroD").value="semfoto"; renderD(); }
   });
