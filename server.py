@@ -545,6 +545,46 @@ def laco():
         _acordar.clear()
 
 
+# --------------------------------------------------------------------------- cópia do PC em dia com o GitHub
+# O painel grava o catálogo direto no GitHub; esta pasta é só uma cópia. A cada 5 min puxa o que mudou
+# (só avanço simples: se houver alteração local não publicada, não mexe e avisa no log).
+GIT_S = 5 * 60
+_SEM_JANELA = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
+
+def _git(*args, timeout=60):
+    r = subprocess.run(["git", "-c", "safe.directory=" + BASE_DIR.replace("\\", "/"), *args], cwd=BASE_DIR,
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout,
+                       creationflags=_SEM_JANELA)
+    return r.returncode, (r.stdout + r.stderr).strip()
+
+
+def atualizar_copia():
+    cod, out = _git("fetch", "-q", "origin")
+    if cod:
+        return print(f"[git] fetch falhou: {out[:200]}")
+    cod, cont = _git("rev-list", "--left-right", "--count", "HEAD...@{u}")
+    if cod:
+        return print(f"[git] {cont[:200]}")
+    frente, atras = (int(x) for x in cont.split())
+    if not atras:
+        return
+    _, sujo = _git("status", "--porcelain", "--untracked-files=no")
+    if sujo or frente:
+        return print(f"[git] {atras} alteração(ões) no GitHub, mas a cópia do PC tem mudanças não publicadas: não atualizei")
+    cod, out = _git("pull", "-q", "--ff-only")
+    print(f"[git] {time.strftime('%H:%M:%S')} " + (f"cópia atualizada ({atras} alteração(ões) do painel)" if not cod else f"pull falhou: {out[:200]}"))
+
+
+def laco_git():
+    while True:
+        try:
+            atualizar_copia()
+        except Exception as exc:  # noqa: BLE001
+            print(f"[git] {exc}")
+        time.sleep(GIT_S)
+
+
 # --------------------------------------------------------------------------- API da extensão
 def proxima_tarefa():
     agora = time.time()
@@ -762,6 +802,7 @@ def main():
     _mem["inicio"] = time.time()
     print(f"\n--- iniciado em {time.strftime('%d/%m/%Y %H:%M:%S')} ---")
     threading.Thread(target=laco, daemon=True).start()
+    threading.Thread(target=laco_git, daemon=True).start()
     cfg = ler_cfg()
     print("=" * 60)
     print(" CATALOGOZERA (servidor) rodando!")
