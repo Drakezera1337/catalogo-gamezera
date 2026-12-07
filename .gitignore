@@ -6,3 +6,4 @@ estado.json
 *.tmp
 server.log.1
 __pycache__/
+hds-fotos/
