@@ -520,7 +520,8 @@
    "nome": "Madden NFL 21",
    "preco": 80,
    "qtd": 1,
-   "status": "disponivel"
+   "status": "disponivel",
+   "kit": true
   },
   {
    "id": "miles-morales",
