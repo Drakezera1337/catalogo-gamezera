@@ -16,7 +16,7 @@
    "id": "rdr2",
    "nome": "Red Dead Redemption 2",
    "preco": 120,
-   "qtd": 1,
+   "qtd": 2,
    "status": "disponivel"
   },
   {
@@ -30,7 +30,7 @@
    "id": "spiderman",
    "nome": "Marvel's Spider-Man",
    "preco": 100,
-   "qtd": 2,
+   "qtd": 3,
    "status": "disponivel"
   },
   {
@@ -45,7 +45,7 @@
    "id": "uncharted4",
    "nome": "Uncharted 4: A Thief's End",
    "preco": 80,
-   "qtd": 1,
+   "qtd": 2,
    "status": "disponivel",
    "kit": true
   },
@@ -82,7 +82,7 @@
    "id": "fifa18",
    "nome": "FIFA 18",
    "preco": 80,
-   "qtd": 2,
+   "qtd": 3,
    "status": "disponivel",
    "kit": true
   },
@@ -163,7 +163,7 @@
    "id": "fc5",
    "nome": "Far Cry 5",
    "preco": 100,
-   "qtd": 1,
+   "qtd": 2,
    "status": "disponivel",
    "kit": true
   },
@@ -178,14 +178,14 @@
    "id": "tlou2",
    "nome": "The Last of Us Part II",
    "preco": 120,
-   "qtd": 1,
+   "qtd": 2,
    "status": "disponivel"
   },
   {
    "id": "tlou-rem",
    "nome": "The Last of Us Remasterizado",
    "preco": 80,
-   "qtd": 1,
+   "qtd": 2,
    "status": "disponivel",
    "v": 1795565348321,
    "kit": true
@@ -270,8 +270,8 @@
    "id": "pes2020",
    "nome": "eFootball PES 2020",
    "preco": 120,
-   "qtd": 0,
-   "status": "vendido"
+   "qtd": 1,
+   "status": "disponivel"
   },
   {
    "id": "pes2018",
@@ -324,7 +324,7 @@
    "id": "fc-primal",
    "nome": "Far Cry Primal",
    "preco": 80,
-   "qtd": 1,
+   "qtd": 2,
    "status": "disponivel",
    "kit": true
   },
@@ -347,7 +347,7 @@
    "id": "madmax",
    "nome": "Mad Max",
    "preco": 80,
-   "qtd": 1,
+   "qtd": 2,
    "status": "disponivel",
    "kit": true
   },
@@ -507,6 +507,34 @@
    "qtd": 1,
    "status": "disponivel",
    "kit": true
+  },
+  {
+   "id": "horizon-fw",
+   "nome": "Horizon Forbidden West",
+   "preco": 120,
+   "qtd": 1,
+   "status": "disponivel"
+  },
+  {
+   "id": "madden21",
+   "nome": "Madden NFL 21",
+   "preco": 80,
+   "qtd": 1,
+   "status": "disponivel"
+  },
+  {
+   "id": "miles-morales",
+   "nome": "Marvel's Spider-Man: Miles Morales",
+   "preco": 100,
+   "qtd": 1,
+   "status": "disponivel"
+  },
+  {
+   "id": "elden-ring",
+   "nome": "Elden Ring",
+   "preco": 200,
+   "qtd": 1,
+   "status": "disponivel"
   }
  ]
 }
