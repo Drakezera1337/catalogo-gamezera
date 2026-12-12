@@ -91,7 +91,8 @@
    "nome": "FIFA 19",
    "preco": 80,
    "qtd": 3,
-   "status": "disponivel"
+   "status": "disponivel",
+   "kit": true
   },
   {
    "id": "fifa20",
