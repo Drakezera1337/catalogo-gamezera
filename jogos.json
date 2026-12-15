@@ -126,8 +126,8 @@
    "id": "bf1",
    "nome": "Battlefield 1",
    "preco": 80,
-   "qtd": 1,
-   "status": "disponivel",
+   "qtd": 0,
+   "status": "vendido",
    "kit": true
   },
   {
@@ -325,7 +325,7 @@
    "id": "fc-primal",
    "nome": "Far Cry Primal",
    "preco": 80,
-   "qtd": 2,
+   "qtd": 1,
    "status": "disponivel",
    "kit": true
   },
