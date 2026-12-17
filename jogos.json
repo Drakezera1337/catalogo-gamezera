@@ -90,7 +90,7 @@
    "id": "fifa19",
    "nome": "FIFA 19",
    "preco": 80,
-   "qtd": 3,
+   "qtd": 2,
    "status": "disponivel",
    "kit": true
   },
@@ -489,8 +489,8 @@
    "id": "crash-nst",
    "nome": "Crash Bandicoot N. Sane Trilogy",
    "preco": 100,
-   "qtd": 1,
-   "status": "disponivel",
+   "qtd": 0,
+   "status": "vendido",
    "kit": true
   },
   {
@@ -505,8 +505,8 @@
    "id": "ufc",
    "nome": "EA Sports UFC",
    "preco": 80,
-   "qtd": 1,
-   "status": "disponivel",
+   "qtd": 0,
+   "status": "vendido",
    "kit": true
   },
   {
