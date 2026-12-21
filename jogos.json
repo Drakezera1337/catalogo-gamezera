@@ -164,7 +164,7 @@
    "id": "fc5",
    "nome": "Far Cry 5",
    "preco": 100,
-   "qtd": 2,
+   "qtd": 1,
    "status": "disponivel",
    "kit": true
   },
@@ -278,8 +278,8 @@
    "id": "pes2018",
    "nome": "PES 2018 (Pro Evolution Soccer)",
    "preco": 80,
-   "qtd": 1,
-   "status": "disponivel",
+   "qtd": 0,
+   "status": "vendido",
    "kit": true
   },
   {
