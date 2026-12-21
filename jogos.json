@@ -364,8 +364,8 @@
    "id": "lego-movie",
    "nome": "LEGO Movie Videogame",
    "preco": 80,
-   "qtd": 1,
-   "status": "disponivel",
+   "qtd": 0,
+   "status": "vendido",
    "kit": true
   },
   {
