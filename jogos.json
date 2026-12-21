@@ -353,14 +353,6 @@
    "kit": true
   },
   {
-   "id": "lego-worlds",
-   "nome": "LEGO Worlds",
-   "preco": 60,
-   "qtd": 1,
-   "status": "disponivel",
-   "kit": true
-  },
-  {
    "id": "lego-movie",
    "nome": "LEGO Movie Videogame",
    "preco": 80,
