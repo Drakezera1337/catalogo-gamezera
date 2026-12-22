@@ -90,7 +90,7 @@
    "id": "fifa19",
    "nome": "FIFA 19",
    "preco": 80,
-   "qtd": 2,
+   "qtd": 1,
    "status": "disponivel",
    "kit": true
   },
@@ -348,7 +348,7 @@
    "id": "madmax",
    "nome": "Mad Max",
    "preco": 80,
-   "qtd": 2,
+   "qtd": 1,
    "status": "disponivel",
    "kit": true
   },
@@ -473,8 +473,8 @@
    "id": "sdb",
    "nome": "Super Dungeon Bros",
    "preco": 80,
-   "qtd": 1,
-   "status": "disponivel",
+   "qtd": 0,
+   "status": "vendido",
    "kit": true
   },
   {
