@@ -98,8 +98,8 @@
    "id": "fifa20",
    "nome": "FIFA 20",
    "preco": 100,
-   "qtd": 1,
-   "status": "disponivel"
+   "qtd": 0,
+   "status": "vendido"
   },
   {
    "id": "cod-aw",
@@ -172,8 +172,8 @@
    "id": "gt-sport",
    "nome": "Gran Turismo Sport",
    "preco": 100,
-   "qtd": 1,
-   "status": "disponivel"
+   "qtd": 0,
+   "status": "vendido"
   },
   {
    "id": "tlou2",
