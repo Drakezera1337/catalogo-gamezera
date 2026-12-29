@@ -529,6 +529,20 @@
    "preco": 200,
    "qtd": 1,
    "status": "disponivel"
+  },
+  {
+   "id": "watch-dogs2",
+   "nome": "Watch Dogs 2",
+   "preco": 80,
+   "qtd": 1,
+   "status": "disponivel"
+  },
+  {
+   "id": "ghost-recon-wildlands",
+   "nome": "Ghost Recon Wildlands",
+   "preco": 80,
+   "qtd": 1,
+   "status": "disponivel"
   }
  ]
 }
