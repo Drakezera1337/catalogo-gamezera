@@ -543,6 +543,13 @@
    "preco": 80,
    "qtd": 1,
    "status": "disponivel"
+  },
+  {
+   "id": "injustice2",
+   "nome": "Injustice 2",
+   "preco": 80,
+   "qtd": 1,
+   "status": "disponivel"
   }
  ]
 }
