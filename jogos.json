@@ -9,7 +9,7 @@
    "id": "gta5",
    "nome": "GTA V",
    "preco": 100,
-   "qtd": 3,
+   "qtd": 2,
    "status": "disponivel"
   },
   {
@@ -37,7 +37,7 @@
    "id": "gow",
    "nome": "God of War (2018)",
    "preco": 80,
-   "qtd": 2,
+   "qtd": 1,
    "status": "disponivel",
    "kit": true
   },
@@ -112,8 +112,8 @@
    "id": "cod-ww2",
    "nome": "Call of Duty: WWII",
    "preco": 100,
-   "qtd": 1,
-   "status": "disponivel"
+   "qtd": 0,
+   "status": "vendido"
   },
   {
    "id": "cod-bo3",
@@ -234,7 +234,7 @@
    "id": "nfs-payback",
    "nome": "Need for Speed Payback",
    "preco": 100,
-   "qtd": 2,
+   "qtd": 1,
    "status": "disponivel"
   },
   {
@@ -427,8 +427,8 @@
    "id": "mlb18",
    "nome": "MLB The Show 18",
    "preco": 60,
-   "qtd": 1,
-   "status": "disponivel",
+   "qtd": 0,
+   "status": "vendido",
    "kit": true
   },
   {
